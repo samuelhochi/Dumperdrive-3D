@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Dumper Drive 3D</title>
+<meta name="claude:search" content="Ein 3D-Fahrspiel im Cartoon-Stil: Man belädt mit einem Riesenbagger einen Mulden-Dumper, fährt ihn aus der Mine durch Wüste und Stadt zum Steinwerk und verkauft Tieflader voller Steinplatten. Mit fünf Levels, Tankstelle, Ampeln, Verkehr und Rangliste. Helle, flache Farben, blauer Himmel. Auch bekannt als Truck-Simulator, Bagger-Spiel, driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="bild" aria-label="Spielwelt"></canvas>
+<div id="start"><h1>Dumper Drive 3D</h1><p id="startText">Die Mine wird aufgebaut …</p></div>
+
+<section id="hud" hidden>
+  <div class="oben">
+    <div class="kasse"><span id="geld">CHF 0</span><small id="uhr">0:00</small></div>
+    <div class="auftrag"><b id="ziel"></b><span id="distanz"></span></div>
+    <div class="flach" id="flach" aria-label="Volle Tieflader"></div>
+    <button class="rund" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+  </div>
+  <div id="spruch" hidden><i></i><p><b></b><span></span></p></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="hinweis" hidden></div>
+  <div class="unten">
+    <canvas id="karte" width="560" height="150" aria-label="Streckenkarte"></canvas>
+    <div id="schaufeln" hidden></div>
+    <div class="instr" id="instr">
+      <div class="tempo"><b id="kmh">0</b><small>km/h</small></div>
+      <div class="tank"><label><span><u>Diesel </u>Dumper</span><em id="literT"></em></label><div class="balken"><i id="bT"></i></div><label><span><u>Diesel </u>Bagger</span><em id="literB"></em></label><div class="balken"><i id="bB"></i></div>
+        <button id="bKan"><span id="kan"></span></button></div>
+    </div>
+  </div>
+  <div id="touch" hidden>
+    <div class="links"><button data-k="left" aria-label="Links"><svg viewBox="0 0 24 24"><path d="M15 4 6 12l9 8z"/></svg></button><button data-k="right" aria-label="Rechts"><svg viewBox="0 0 24 24"><path d="m9 4 9 8-9 8z"/></svg></button></div>
+    <div class="rechts"><button data-k="brake" id="tB">Bremse</button><button data-k="act" id="tA">Aktion</button><button data-k="gas" id="tG">Gas</button><button id="tH">Hupe</button></div>
+  </div>
+</section>
+
+<main id="menu" hidden>
+  <div class="titel"><h1>Dumper<br>Drive <span>3D</span></h1></div>
+  <nav>
+    <button class="gross" id="mStart">Spielen</button>
+    <button id="mWeiter" hidden>Weiterspielen</button>
+    <button id="mRang">Rangliste</button>
+    <button id="mHilfe">So wird gespielt</button>
+    <button id="mSet">Einstellungen</button>
+  </nav>
+  <claude-share></claude-share>
+  <label class="name" for="spielerName">Dein Name<input id="spielerName" maxlength="16" autocomplete="off" placeholder="Fahrername"></label>
+</main>
+<div id="schirm" hidden role="dialog" aria-modal="true"><div id="blatt"></div></div>
+<div id="blende"></div><div id="blitz"></div>
+<script src="lib/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/vehicles.js"></script>
+<script src="js/world.js"></script>
+<script src="js/traffic.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/store.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
