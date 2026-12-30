@@ -34,7 +34,7 @@
     return { s: DD.clamp(best * 2 + dx * p.tx + dz * p.tz, 0, W.len), off: -dx * p.tz + dz * p.tx, p };
   };
   const spiralEnd = P.findIndex((p, i) => i > 200 && p.x > 4 && Math.abs(p.z + 131) < 3) * 2;
-  const S = (W.S = { load: 10, rim: spiralEnd, townA: W.sx(565), townB: W.sx(905), gas: W.sx(783), cows: W.sx(330), rail: W.sx(1200), dump: W.sx(1452), devil1: W.sx(200), devil2: W.sx(1110), works: W.sx(672), radar: W.sx(880), cross: [620, 730, 840].map((x) => W.sx(x)) });
+  const S = (W.S = { load: 10, rim: spiralEnd, townA: W.sx(565), townB: W.sx(905), gas: W.sx(783), cows: W.sx(330), rail: W.sx(1200), dump: W.sx(1452), devil1: W.sx(200), devil2: W.sx(1110), devil3: W.sx(1010), devil4: W.sx(455), works: W.sx(672), radar: W.sx(880), cross: [620, 730, 840].map((x) => W.sx(x)) });
 
   // Wie weit der Dumper seitlich ausweichen darf
   W.limits = (s) => {

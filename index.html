@@ -21,7 +21,6 @@
     <button class="rund" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
   </div>
   <div id="spruch" hidden><i></i><p><b></b><span></span></p></div>
-  <div id="toasts" aria-live="polite"></div>
   <div id="hinweis" hidden></div>
   <div class="unten">
     <canvas id="karte" width="560" height="150" aria-label="Streckenkarte"></canvas>
@@ -51,6 +50,7 @@
   <label class="name" for="spielerName">Dein Name<input id="spielerName" maxlength="16" autocomplete="off" placeholder="Fahrername"></label>
 </main>
 <div id="schirm" hidden role="dialog" aria-modal="true"><div id="blatt"></div></div>
+<div id="toasts" aria-live="polite"></div>
 <div id="blende"></div><div id="blitz"></div>
 <script src="lib/three.min.js"></script>
 <script src="js/core.js"></script>

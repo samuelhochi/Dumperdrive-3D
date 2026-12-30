@@ -15,6 +15,7 @@
 | H | Hupe |
 | C | Kamera wechseln |
 | R | Dumper auf die Strasse stellen |
+| V | Vollbild ein und aus |
 | P | Pause |
 
 ## Entwickeln

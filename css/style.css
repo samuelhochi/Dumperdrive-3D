@@ -54,7 +54,7 @@ kbd{font:800 14px Nunito,sans-serif;background:#fff;border-radius:8px;padding:3p
 #spruch{position:absolute;left:14px;top:92px;display:flex;gap:10px;align-items:center;max-width:min(390px,calc(100% - 28px))}
 #spruch i{flex:none;width:72px;height:72px;border-radius:50%;background:var(--gelb);overflow:hidden;border:4px solid var(--creme)}#spruch svg{display:block;width:100%}
 #spruch p{background:var(--creme);border-radius:18px;padding:9px 15px;font-size:15px;line-height:1.35;font-weight:600}#spruch b{display:block;font-weight:900}
-#toasts{position:absolute;top:92px;right:14px;display:grid;gap:8px;justify-items:end}
+#toasts{position:fixed;z-index:18;pointer-events:none;top:92px;right:14px;display:grid;gap:8px;justify-items:end}
 #toasts div{background:var(--creme);border-radius:14px;padding:8px 14px;max-width:310px;border:3px solid var(--blau);line-height:1.25;animation:rein .25s}#toasts div.gut{border-color:var(--gruen)}#toasts div.schlecht{border-color:var(--rot)}#toasts small{display:block;font-weight:600;font-size:14px}
 @keyframes rein{from{transform:translateX(30px);opacity:0}}
 #hinweis{position:absolute;left:50%;bottom:176px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:16px;padding:10px 20px;font-size:18px;text-align:center;max-width:calc(100% - 28px)}
@@ -81,3 +81,4 @@ body.touch .unten{bottom:182px}body.touch #hinweis{bottom:320px}body.touch .tast
 @media(max-height:560px){body.touch .unten{top:74px;bottom:auto;left:14px;right:auto;align-items:flex-start}.touch .tank{width:130px}.touch .tank u{display:none}.touch .instr{padding:6px 10px;gap:8px}.touch .tempo b{font-size:28px}.touch .tempo{min-width:44px}.touch #bKan{min-height:36px;margin-top:3px}.touch #schaufeln{padding:7px;gap:3px;order:2}.touch #schaufeln svg{width:18px;height:16px}body.touch #spruch{left:auto;right:14px;top:74px;max-width:330px}body.touch #toasts{top:74px}body.touch #hinweis,body.touch #hinweis.tief{bottom:20px;max-width:42vw;font-size:15px}}
 #blatt h3{font:400 22px/1.2 "Lilita One",sans-serif;margin:18px 0 4px}.bussen td{font-weight:600;vertical-align:top}.bussen td.z{font-weight:800;white-space:nowrap}.bussen th:first-child{width:42%}#blatt .notiz{font-weight:600;margin:10px 0 0}body.touch .tt{display:none}
 @media(max-width:560px){.bussen td,.bussen th{padding:7px 4px;font-size:14px}}
+@media(max-width:1300px){body:not(.touch) #hinweis,body:not(.touch) #hinweis.tief{bottom:204px}}
