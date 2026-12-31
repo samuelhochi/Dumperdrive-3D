@@ -100,6 +100,8 @@ const DD = (window.DD = {});
   DD.toon = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp });
   DD.toon2 = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, side: THREE.DoubleSide });
   DD.flat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  // Salz: gleiche Schattierung, dazu feine und grobe Körner
+  DD.salzMat = () => (DD._salz ||= (() => { const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp, color: '#efe9de' }); m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vK = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vK; float kz(vec3 p){ return fract(sin(dot(floor(p), vec3(127.1,311.7,74.7)))*43758.5453); }').replace('#include <color_fragment>', '#include <color_fragment>\n float fern = smoothstep(150., 40., length(vViewPosition)); float k1 = kz(vK*8.), k2 = kz(vK*3.7+9.); diffuseColor.rgb *= 1. + ((k1-.5)*.26 + (k2-.5)*.16)*mix(.25,1.,fern); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62,.57,.48), step(.94,k1)*.55*fern); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.,.98,.93), step(.965,k2)*.5*fern);'); }; m.customProgramCacheKey = () => 'salz'; return m; })());
   const outline = (t) => {
     const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
     m.onBeforeCompile = (s) => {

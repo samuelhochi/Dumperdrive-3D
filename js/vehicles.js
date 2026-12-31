@@ -185,7 +185,21 @@
     return { root, slabs, ware(id) { const g = DD.ware(id) || G2; for (const m of slabs) { m.geometry = g; m.children[0].geometry = g; } } };
   };
 
-  DD.makeTrain = () => {
+  // Schnellzug für die Wüste, roter Panoramazug für die Berge, bunte Bahn für den Strand
+  DD.makeTrain = (art) => {
+    if (art === 'strand') return strandbahn(); const root = new THREE.Group(), g = new Geo(), ice = art === 'wueste', rot = '#d8232f', W1 = '#f6f7f9', F = '#2f3a55', GR = '#8d929f';
+    const dreh = (z) => { for (const q of [z - 1.1, z + 1.1]) for (const x of [-1.3, 1.3]) g.cyl(0.5, 0.5, 0.3, BLK, x, 0.7, q, { rz: Math.PI / 2 }); g.rbox(2.7, 0.5, 3.6, '#5b5e6d', 0, 0.95, z, { r: 0.1 }); };
+    if (ice) {
+      const kopf = (z0, d) => { const Z = (z) => z0 + d * z, prof = [[-9, 1], [5.4, 1], [6.1, 1.35], [6, 1.9], [4.4, 2.9], [2.2, 3.95], [0, 4.6], [-2.4, 4.85], [-9, 4.85]].map(([a, b]) => [Z(a), b]); g.side(d > 0 ? prof : prof.reverse(), 3.3, W1, 0); g.sph(1, W1, 0, 1.75, Z(4.9), { sx: 1.5, sy: 0.85, sz: 1.55 }); g.rbox(2.7, 0.16, 3.1, '#26314a', 0, 3.95, Z(2.35), { rx: d * 0.45, r: 0.06 }); g.box(3.36, 0.34, 13.6, rot, 0, 1.75, Z(-2.2)); g.box(3.38, 0.85, 7.6, F, 0, 3.35, Z(-5.1)); for (const x of [-1.05, 1.05]) g.sph(0.24, '#fffbe0', x, 1.75, Z(6.05), { sz: 0.6, n: 8, n2: 6 }); dreh(Z(-6.6)); dreh(Z(1.2)); };
+      kopf(0, 1); kopf(-84.5, -1); for (let i = 0; i < 4; i++) { const z = -18.4 - i * 15.9; g.rbox(3.3, 3.85, 15.4, W1, 0, 2.92, z, { r: 0.35 }); g.box(3.36, 0.34, 15.2, rot, 0, 1.75, z); g.box(3.38, 0.85, 13.4, F, 0, 3.35, z); for (const q of [-7.1, 7.1]) g.box(3.4, 2.5, 0.9, '#dfe3ea', 0, 2.75, z + q * 0.98); g.rbox(2.2, 0.3, 11, GR, 0, 4.95, z, { r: 0.1 }); g.rbox(2.6, 2.8, 0.7, '#5b5e6d', 0, 2.7, z - 7.95, { r: 0.1 }); dreh(z - 5); dreh(z + 5); }
+      g.bar([0, 5, -34], [0, 6.1, -35.2], 0.08, '#5b5e6d'); g.bar([0, 6.1, -35.2], [0, 7, -34.2], 0.08, '#5b5e6d'); g.box(2.4, 0.1, 0.3, '#5b5e6d', 0, 7, -34.2);
+    } else {
+      g.rbox(3.35, 3.5, 12.6, rot, 0, 2.85, -0.9, { r: 0.5 }); g.rbox(3.4, 0.24, 12.4, W1, 0, 1.75, -0.9, { r: 0.05 }); g.rbox(2.9, 1.15, 0.3, '#26314a', 0, 3.65, 5.3, { r: 0.14 }); for (const x of [-1, 1]) { g.cyl(0.24, 0.24, 0.2, '#fffbe0', x, 2.2, 5.45, { rx: 1.57 }); g.box(0.06, 0.8, 1.5, '#26314a', x * 1.68, 3.6, 4); } g.cyl(0.18, 0.18, 0.2, '#fffbe0', 0, 4.35, 5.25, { rx: 1.57 }); g.rbox(2.4, 0.4, 9, GR, 0, 4.7, -1.4, { r: 0.12 }); g.bar([0, 4.9, -3], [0, 6, -4.2], 0.08, '#5b5e6d'); g.bar([0, 6, -4.2], [0, 6.9, -3.2], 0.08, '#5b5e6d'); g.box(2.4, 0.1, 0.3, '#5b5e6d', 0, 6.9, -3.2); dreh(-5); dreh(3);
+      for (let i = 0; i < 6; i++) { const z = -14.2 - i * 13.6; g.rbox(3.3, 1.75, 12.9, rot, 0, 1.95, z, { r: 0.2 }); g.box(3.36, 0.16, 12.7, W1, 0, 2.72, z); g.rbox(3.26, 1.9, 12.5, '#9fd4ea', 0, 3.65, z, { r: 0.62 }); g.rbox(1.5, 0.24, 12.6, rot, 0, 4.62, z, { r: 0.08 }); for (let k = -3; k <= 3; k++) g.rbox(3.34, 1.86, 0.2, rot, 0, 3.68, z + k * 2.06, { r: 0.6 }); g.rbox(2.4, 2.6, 0.8, '#5b5e6d', 0, 2.5, z + 6.8, { r: 0.1 }); dreh(z - 4.2); dreh(z + 4.2); }
+    }
+    root.add(g.mesh({ ol: 'small' })); return root;
+  };
+  const strandbahn = () => {
     const root = new THREE.Group(), g = new Geo();
     const wh = (z0, n) => { for (let i = 0; i < n; i++) for (const x of [-1.3, 1.3]) g.cyl(0.55, 0.55, 0.3, BLK, x, 0.75, z0 + i * 1.6, { rz: Math.PI / 2 }); };
     g.rbox(3.4, 3, 11, '#e8674f', 0, 2.9, 0, { r: 0.3 }); g.rbox(3.5, 0.5, 11.1, '#fff0d8', 0, 2.3, 0, { r: 0.1 }); g.rbox(3.4, 1.2, 3, '#e8674f', 0, 4.8, 3.4, { r: 0.3 }); g.rbox(3.0, 0.8, 0.2, GL, 0, 4.9, 4.95, { r: 0.05 }); g.rbox(3.5, 0.7, 1.4, GL, 0, 4.9, 3.6, { r: 0.1 }); g.cyl(0.35, 0.35, 0.2, '#fff6cf', 0, 3.6, 5.55, { rx: 1.57 }); wh(-4.4, 3); wh(1.2, 3);

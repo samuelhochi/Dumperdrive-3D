@@ -213,7 +213,7 @@
     for (const side of [-1, 1]) for (let x = 572; x < 900; ) { const w = 11 + R() * 4, xc = x + w / 2; if ([620, 730, 840].some((c) => Math.abs(xc - c) < 9.5 + w / 2) || (side > 0 && Math.abs(xc - gx) < 28 + w / 2)) { x += 1.5; continue; } shop(xc, side, w); x += w + 0.5 + (R() < 0.25 ? 3 : 0); }
     const trees = [], tr2 = [];
     for (const side of [-1, 1]) for (const dz of [43, 62]) for (let x = 566; x < 905; x += 13 + R() * 4) { if ([620, 730, 840].some((c) => Math.abs(x - c) < 13) || (side > 0 && Math.abs(x - gx) < 34 && dz < 60)) continue; house(x, TZ + side * (dz + R() * 4), side > 0 ? Math.PI : 0); (R() < 0.6 ? trees : tr2).push([x + 6.6, 0, TZ + side * (dz - 5 + R() * 9), 0.8 + R() * 0.5, R() * 6]); }
-    for (const side of [-1, 1]) for (let x = 575; x < 900; x += 22) if (![620, 730, 840].some((c) => Math.abs(x - c) < 15) && !(side > 0 && Math.abs(x - gx) < 30)) { g.cyl(0.1, 0.14, 6, '#4f6b72', x, 3, TZ + side * 10.4, { n: 7 }); g.sph(0.42, '#fff3c0', x, 6.2, TZ + side * 10.4); tr2.push([x + 9, 0.1, TZ + side * 12.6, 0.72, x]); }
+    for (const side of [-1, 1]) for (let x = 575; x < 900; x += 22) if (![620, 730, 840].some((c) => Math.abs(x - c) < 15) && !(side > 0 && Math.abs(x - gx) < 30)) { g.cyl(0.1, 0.14, 6, '#4f6b72', x, 3, TZ + side * 10.4, { n: 7 }); g.sph(0.42, '#fff3c0', x, 6.2, TZ + side * 10.4); W.lampen.push([x, 6.2, TZ + side * 10.4]); tr2.push([x + 9, 0.1, TZ + side * 12.6, 0.72, x]); }
     inst(scene, pine('#5d9c74', '#6dae80'), trees); inst(scene, aspen('#f6c95c', '#ffdc7d'), tr2);
     // Kirche und Wasserturm
     { const x = 700, z = TZ - 82; g.box(10, 7, 16, '#fffaf0', x, 3.5, z); g.side([[-6, 7], [0, 12], [6, 7]], 16.8, '#7a8aa8', 0, { m: new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(x, 0, z) }); g.box(4.4, 13, 4.4, '#fffaf0', x, 6.5, z + 9); g.cyl(0, 3.3, 8, '#7a8aa8', x, 17, z + 9, { n: 4, ry: Math.PI / 4 }); }
@@ -284,21 +284,34 @@
     const R = DD.rng(12), g = new Geo(); for (const [x, y, z, r] of [[0, 0, 0, 1], [1.1, -0.15, 0.1, 0.8], [-1.1, -0.2, 0, 0.75], [0.45, 0.45, 0, 0.75], [1.9, -0.35, 0, 0.5], [-1.8, -0.38, 0, 0.45], [-0.5, 0.25, 0.2, 0.7]]) g.sph(r, '#ffffff', x, y, z, { sy: 0.72, n: 12, n2: 8 });
     const cl = new THREE.InstancedMesh(g.build(), new THREE.MeshLambertMaterial({ color: '#fff', emissive: '#aeb9d6', emissiveIntensity: 0.55, fog: false }), 34), o = new THREE.Object3D(); for (let i = 0; i < 34; i++) { const a = (i / 34) * 6.283, d = 900 + R() * 900; o.position.set(Math.cos(a) * d, 290 + R() * 330, Math.sin(a) * d); o.lookAt(0, 250, 0); o.scale.setScalar(55 + R() * 70); o.updateMatrix(); cl.setMatrixAt(i, o.matrix); } cl.frustumCulled = false; scene.add(cl); W.clouds = cl;
   }
+  // Nachthimmel mit Sternen und Mond, dazu Lichtscheine an Laternen
+  const scheinTex = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
+  const schein = (size) => new THREE.PointsMaterial({ map: (W.scheinT ||= scheinTex()), size, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  W.lichter = (liste, size = 6) => { const g = new THREE.BufferGeometry(), p = [], f = [], c = new THREE.Color(); for (const [x, y, z, col] of liste) { p.push(x, y, z); c.set(col || '#ffd98a'); f.push(c.r, c.g, c.b); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(f, 3)); return new THREE.Points(g, (W.scheinM ||= {})[size] ||= schein(size)); };
+  function nachthimmel() {
+    const R = DD.rng(77), p = []; for (let i = 0; i < 700; i++) { const a = R() * 6.283, h = 0.06 + R() * 0.94, r = Math.sqrt(1 - h * h) * 3000; p.push(Math.cos(a) * r, h * 3000, Math.sin(a) * r); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); W.sterne = new THREE.Group(); const st = new THREE.Points(g, new THREE.PointsMaterial({ color: '#fff6d8', size: 2.6, sizeAttenuation: false, fog: false, depthWrite: false })); st.frustumCulled = false; const m = (W.mond = new THREE.Mesh(new THREE.SphereGeometry(120, 24, 16), new THREE.MeshBasicMaterial({ color: '#fff3cf', fog: false }))); W.sterne.add(st, m); W.sky.add(W.sterne);
+  }
+  // Laternenlicht: Schein an der Lampe und heller Kreis am Boden
+  function laternen(root) {
+    W.glut = new THREE.Group(); W.glut.visible = !!W.dunkel; if (W.lampen.length) { W.glut.add(W.lichter(W.lampen, 7)); const g = new Geo(); for (const [x, , z] of W.lampen) { const q = new THREE.CircleGeometry(5.4, 20); q.rotateX(-Math.PI / 2); g.add(q, '#ffffff', x, W.ground(x, z) + 0.16, z); } const m = new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); W.glut.add(m); } root.add(W.glut);
+  }
   W.setSky = (o) => {
     const u = W.sky.material.uniforms; u.a.value.set(o.top); u.b.value.set(o.mid); u.c.value.set(o.low); W.scene.fog.color.set(o.low); W.scene.fog.near = o.near || 260; W.scene.fog.far = o.far || 1900;
     W.sun.color.set(o.sun); W.sun.intensity = o.si; W.hemi.color.set(o.hs || '#dcefff'); W.hemi.groundColor.set(o.hg || '#f0c9a0'); W.hemi.intensity = o.hi; W.sunDir.set(...o.dir).normalize();
     W.clouds.material.color.set(o.cloud || '#ffffff'); W.clouds.material.emissive.set(o.cloudE || '#aeb9d6');
+    W.dunkel = !!o.nacht; W.sterne.visible = W.dunkel; W.mond.position.copy(W.sunDir).multiplyScalar(2600); if (W.glut) W.glut.visible = W.dunkel;
   };
   W.build = (scene) => {
     W.scene = scene; scene.fog = new THREE.Fog('#cfeaf7', 260, 1900); W.sunDir = new THREE.Vector3(-0.5, 1, 0.45);
     W.hemi = new THREE.HemisphereLight('#dcefff', '#f0c9a0', 1.6); W.sun = new THREE.DirectionalLight('#fff3dc', 2.6); const c = W.sun.shadow; W.sun.castShadow = true; c.mapSize.set(2048, 2048); Object.assign(c.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 420 }); c.bias = -0.0006; c.normalBias = 0.12; scene.add(W.hemi, W.sun, W.sun.target);
-    sky(scene); W.load();
+    sky(scene); nachthimmel(); W.load();
   };
   // Baut die Landschaft der gewählten Szene auf und räumt die alte weg
   W.load = () => {
     if (W.root) { W.scene.remove(W.root); W.root.traverse((o) => { o.geometry?.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); }); }
-    const g = (W.root = new THREE.Group()), ort = DD.orte[DD.sc.id]; W.becken = []; W.tick = null; route(); if (ort) ort.plane?.(); W.szene = DD.sc.id;
-    g.add(terrain(), roads()); if (ort) ort.bauen(g); else { nature(g); town(g); } verkehr(g); plant(g); mine(g); rail(g); W.scene.add(g);
+    const g = (W.root = new THREE.Group()), ort = DD.orte[DD.sc.id]; W.becken = []; W.lampen = []; W.tick = null; route(); if (ort) ort.plane?.(); W.szene = DD.sc.id;
+    g.add(terrain(), roads()); if (ort) ort.bauen(g); else { nature(g); town(g); } verkehr(g); plant(g); mine(g); rail(g); laternen(g); W.scene.add(g);
   };
   W.hilf = { inst, bush, pine, aspen, ribbon, flatQuad, berg };
   W.follow = (p, cam) => { const k = 150 / 1024, x = Math.round(p.x / k) * k, z = Math.round(p.z / k) * k; W.sun.target.position.set(x, p.y, z); W.sun.position.set(x, p.y, z).addScaledVector(W.sunDir, 190); W.sky.position.copy(cam.position); W.clouds.position.set(cam.position.x, 0, cam.position.z); };

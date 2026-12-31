@@ -24,32 +24,37 @@
   G.fahrzeuge = () => {
     const set = DD.store.d.set, alt = [truck, exc]; truck = G.truck = DD.makeTruck(set.dumper, DD.sc); exc = DD.makeExcavator(set.bagger, DD.sc); scene.add(truck.root, exc.root); flat.ware(DD.sc.id);
     exc.root.position.set(E.x, W.floor, E.z); if (alt[0]) { exc.root.position.copy(alt[1].root.position); exc.root.rotation.copy(alt[1].root.rotation); exc.dirt.visible = alt[1].dirt.visible; for (const a of alt) { scene.remove(a.root); a.root.traverse((o) => { o.geometry?.dispose(); if (o.isLight) o.dispose?.(); }); } }
-    truck.setLoad(load); truck.setCans(G.mode === 'menu' ? 3 : G.r?.cans || 0); truck.bed.rotation.x = -t.tilt; truck.lamp.intensity = G.L?.night ? 170 : 0; if (G.phase !== 'laden') G.mode === 'menu' && exc.pose(2.5, 14.5, 10.5, 0.2);
+    truck.setLoad(load); truck.setCans(G.mode === 'menu' ? 3 : G.r?.cans || 0); truck.bed.rotation.x = -t.tilt; truck.lamp.intensity = G.L?.night ? 95 : 0; if (G.phase !== 'laden') G.mode === 'menu' && exc.pose(2.5, 14.5, 10.5, 0.2);
   };
   // Szene wechseln: Landschaft neu aufbauen, danach zurück ins Menübild
   G.szene = (id) => { if (W.szene === id) return; DD.setScene(id); DD.store.d.set.szene = id; DD.store.save(); T.herden = []; W.load(); G.fahrzeuge(); if (G.mode === 'menu') G.menu(); };
   const flatHome = () => { flat.root.position.set(W.bay.x, 0, W.bay.z); flat.root.rotation.y = Math.PI / 2; flat.root.visible = true; flat.gone = 0; flat.fill = 0; flat.slabs.forEach((s) => (s.visible = false)); };
   const putTruck = (s, off, dir) => { const p = W.at(s, off); Object.assign(t, { x: p.x, z: p.z, h: Math.atan2(p.tx * dir, p.tz * dir), v: 0, s, off, st: 0, dir, tilt: 0 }); snap = true; };
-  G.menu = () => { G.mode = 'menu'; G.phase = ''; G.L = null; G.r = null; W.setSky(DD.levels[0].sky); T.setup({ cars: 0, crossCars: 0, green: 12, red: 9 }); const s = S.rim + 205; putTruck(s, 1, 1); t.on = false; load = 0.95; truck.setLoad(load); truck.setCans(3); const p = W.at(s + 13, 19); exc.root.position.set(p.x, W.ground(p.x, p.z), p.z); exc.root.rotation.y = p.h; exc.pose(2.5, 14.5, 10.5, 0.2); snap = true; };
+  G.menu = () => { G.mode = 'menu'; G.phase = ''; G.L = null; G.r = null; W.setSky(DD.levels[0].sky); G.rep = null; T.setup({ cars: 0, crossCars: 0, green: 12, red: 9 }); const s = S.rim + 205; putTruck(s, 1, 1); t.on = false; load = 0.95; truck.setLoad(load); truck.setCans(3); const p = W.at(s + 13, 19); exc.root.position.set(p.x, W.ground(p.x, p.z), p.z); exc.root.rotation.y = p.h; exc.pose(2.5, 14.5, 10.5, 0.2); snap = true; };
 
   const fresh = (i) => ({ i, cash: 1000, loads: 0, flats: 0, sz: DD.sc.id, fuel: DD.levels[i].fuel, exFuel: DD.levels[i].ex, cans: 0, time: 0, fines: 0, hits: 0, perfect: 0, scoops: 0, ware: 1, tief: 0, phase: 'laden' });
   G.start = (i, run) => {
-    const L = (G.L = DD.levels[i]); G.r = run ? { ...fresh(i), ...run } : fresh(i); G.i = i; G.mode = 'spiel'; sun(); T.setup(L, i + 1); exc.root.position.set(E.x, W.floor, E.z); exc.root.rotation.y = 0; flatHome();
+    G.rep = null; G.schutz = 0;
+    const L = (G.L = DD.levels[i]); G.r = run ? { ...fresh(i), ...run, ware: 1, tief: 1 } : fresh(i); G.i = i; G.mode = 'spiel'; sun(); T.setup(L, 3); exc.root.position.set(E.x, W.floor, E.z); exc.root.rotation.y = 0; flatHome();
     if (G.r.loads % 2) { flat.fill = platten(G.r.tief || 1); for (let k = 0; k < flat.fill; k++) flat.slabs[k].visible = true; }
-    truck.lamp.intensity = L.night ? 170 : 0; ex.b = 0; ex.st = 'leer'; dirt(false); G.flag = {}; if (G.r.flats >= L.flat) { U().hud(true); fertig(); } else enter(G.r.phase);
+    truck.lamp.intensity = L.night ? 95 : 0; ex.b = 0; ex.st = 'leer'; dirt(false); G.flag = {}; if (G.r.flats >= L.flat) { U().hud(true); fertig(); } else enter(G.r.phase);
   };
-  const save = () => { DD.store.d.run = { ...G.r, i: G.i, sz: DD.sc.id, phase: G.phase === 'verarbeiten' ? 'rueckfahrt' : G.phase }; DD.store.save(); };
-  // Zusammenstoss oder Windhose: die halbe Ladung geht verloren, danach kurz geschützt
-  const platten = (w) => Math.max(1, Math.round(w * 5)), prozent = (w) => Math.round(w * 100) + ' %';
-  G.verlust = (wind) => {
-    const r = G.r; if (G.phase !== 'fahrt' || G.hold > 0.9 || G.schutz > time) return false; G.schutz = time + 6; r.ware /= 2; load = r.ware; truck.setLoad(load); const bx = t.x - Math.sin(t.h) * 2.5, bz = t.z - Math.cos(t.h) * 2.5;
-    for (let i = 0; i < 26; i++) fx.rock(bx + (Math.random() - 0.5) * 5, t.y + 6, bz + (Math.random() - 0.5) * 5, wind ? 17 : 11, 0.6, DD.sc.brocken[i % 3], t.y + 0.3, 2.2); for (let i = 0; i < 6; i++) fx.puff(bx, t.y + 5, bz, 2, DD.sc.staub);
-    DD.audio.fx('kippen'); U().toast('Halbe Ladung verloren', `Noch ${prozent(r.ware)} in der Mulde`, 'schlecht'); if (!G.flag.ware) { G.flag.ware = 1; sag(`Oje, die halbe Ladung liegt auf der Strasse! Für weniger ${DD.sc.gut} gibt es am ${DD.sc.werk} weniger Geld.`); } save(); return true;
+  const save = () => { DD.store.d.run = { ...G.r, v: 3, i: G.i, sz: DD.sc.id, phase: G.phase === 'verarbeiten' ? 'rueckfahrt' : G.phase }; DD.store.save(); };
+  // Schaden am Dumper: 10 Sekunden Reparatur für CHF 500, danach kurz geschützt. Die Ladung bleibt in der Mulde.
+  const platten = () => 5, REP = 10;
+  const SCHADEN = { fels: ['Platter Reifen', 'Das Rad wird gewechselt'], stern: ['Platter Reifen', 'Das Rad wird gewechselt'], bau: ['Verbeulte Stossstange', 'Die Stossstange wird gerichtet'], wind: ['Sand im Motor', 'Der Luftfilter wird gereinigt'], orca: ['Wasser im Motor', 'Der Motor wird getrocknet'] };
+  G.schaden = (art, b) => {
+    if (G.rep || G.schutz > time) return false; const [was, tut] = SCHADEN[art]; G.rep = { t: REP, art, was, tut, b, rad: art === 'fels' || art === 'stern' ? (b.off > t.off) === (t.dir > 0) ? 1 : 0 : -1 }; t.v = 0; shake = 0.5; G.r.hits++; DD.audio.fx('krach'); G.pay(-500, was + ', Reparatur'); for (let i = 0; i < 8; i++) fx.puff(t.x + Math.sin(t.h) * 5, t.y + 2, t.z + Math.cos(t.h) * 5, 1.5, '#ffffff');
+    if (!G.flag.rep) { G.flag.rep = 1; funk('Wir reparieren das gleich! Es dauert zehn Sekunden und kostet CHF 500. Die Ladung bleibt drin.'); } return true;
   };
+  function reparatur(dt) {
+    const q = G.rep; q.t -= dt; t.v = 0; G.prompt = `${q.tut}: noch ${Math.max(1, Math.ceil(q.t))} Sekunden`; q.k = (q.k || 0) - dt; if (q.k < 0) { q.k = 1.1; DD.audio.fx('klick'); fx.puff(t.x + Math.sin(t.h) * 5, t.y + 1.2, t.z + Math.cos(t.h) * 5, 0.8, '#ffffff'); }
+    if (q.t <= 0) { G.rep = null; G.schutz = time + 6; if (q.art === 'bau') putTruck(q.b.s - t.dir * (q.b.hl + 10), -1.2, t.dir); DD.audio.fx('gut'); U().toast('Repariert', 'Gute Fahrt!', 'gut'); }
+  }
   function enter(ph) {
     const r = G.r; G.phase = r.phase = ph; G.hold = 0; G.cut = 0; snap = true; t.on = ph === 'fahrt' || ph === 'rueckfahrt'; t.sperre = 0;
     if (ph === 'laden') { putTruck(S.load, 0, 1); load = r.scoops / 10; truck.setLoad(load); ex.a = 0.1; ex.r = 14; ex.st = 'leer'; dirt(false); newSpot(); if (!r.loads && !r.scoops) sag(`Willkommen ${DD.sc.inStart}! Schwenke den Löffel zum leuchtenden Ring und grabe.`); else if (r.cans && r.exFuel < 55) sag('Du hast Diesel dabei, sehr gut! Tanke den Bagger mit einem Kanister.'); }
-    if (ph === 'fahrt') { r.scoops = 10; putTruck(S.load, 0, 1); load = r.ware; truck.setLoad(load); G.schutz = 0; for (const b of T.blocks) b.bezahlt = false; T.rocks(); sag(r.ware < 1 ? `Weiter geht es mit ${prozent(r.ware)} der Ladung.` : r.loads ? 'Voll beladen! Gute Fahrt.' : `Voll beladen! Fahr ${DD.sc.flach ? '' : 'die Rampe hoch, '}${DD.sc.weg} bis zum ${DD.sc.werk}.`); }
+    if (ph === 'fahrt') { r.scoops = 10; putTruck(S.load, 0, 1); load = r.ware; truck.setLoad(load); G.schutz = 0; T.rocks(); sag(r.loads ? 'Voll beladen! Gute Fahrt.' : `Voll beladen! Fahr ${DD.sc.flach ? '' : 'die Rampe hoch, '}${DD.sc.weg} bis zum ${DD.sc.werk}.`); }
     if (ph === 'rueckfahrt') { r.scoops = 0; putTruck(S.dump + 14, -4.5, -1); load = 0; truck.setLoad(0); T.rocks(); sag(r.cans < 2 ? `Denk an Kanister für den Bagger! Die gibt es an der Tankstelle in ${DD.sc.ort}.` : `Komm zurück ${DD.sc.zumStart}, ich warte auf dich.`); }
     truck.setCans(r.cans); save(); U().hud(true);
   }
@@ -85,15 +90,15 @@
 
   /* ---------- Dumper fahren ---------- */
   function fahren(dt) {
-    const r = G.r, L = G.L, off0 = Math.abs(t.off) > W.HW + 1.2 && !(Math.abs(t.s - S.gas) < 30 && t.off > 0) && t.s > 60 && t.s < S.dump - 60, dry = r.fuel <= 0;
+    if (G.rep) return reparatur(dt); const r = G.r, L = G.L, off0 = Math.abs(t.off) > W.HW + 1.2 && !(Math.abs(t.s - S.gas) < 30 && t.off > 0) && t.s > 60 && t.s < S.dump - 60, dry = r.fuel <= 0;
     const p0 = W.at(t.s - 4), p1 = W.at(t.s + 4), fw = Math.sin(t.h) * p0.tx + Math.cos(t.h) * p0.tz; t.dir = fw >= 0 ? 1 : -1; const slope = ((p1.y - p0.y) / 8) * fw;
     const zone = T.zonen.find((z) => Math.abs(z.s - t.s) < z.hl && z.h > 0.45), eis = zone?.art === 'eis', flut = zone?.art === 'flut'; let vm = (flut ? 0.42 : 1) * (load > 0.05 ? 17 : 21) * (1 - DD.clamp(slope, 0, 0.12) * 2.4) * (off0 ? 0.38 : 1), acc = load > 0.05 ? 3.6 : 5, a = 0; const gas = dry ? 0 : inp.gas, halt = eis ? 0.3 : 1;
     if (gas) a += t.v < -0.2 ? 9 : acc * Math.max(0, 1 - t.v / vm); if (inp.brake) a -= t.v > 0.3 ? 11 * halt : dry ? 0 : t.v > -5 ? 3.5 : 0; if (!gas && !inp.brake) a -= Math.sign(t.v) * Math.min(Math.abs(t.v) / dt, 1.4 + Math.abs(t.v) * 0.06); if (t.v > vm) a -= 5; t.v += a * dt; if (Math.abs(t.v) < 0.05 && !gas && !inp.brake) t.v = 0;
     t.st = DD.damp(t.st, inp.left - inp.right, inp.left || inp.right ? 4 : 8, dt); const ang = ((t.st * 0.55) / (1 + Math.abs(t.v) * 0.075)) * (eis ? 0.5 : 1); if (eis) { const gl = Math.max(0, Math.abs(t.v) - 6); t.h += Math.sin(time * 1.9) * gl * 0.012 * dt * 3; if (gl > 3 && Math.random() < dt * 14) fx.puff(t.x, t.y + 0.5, t.z, 1, '#ffffff'); if (!G.flag.eis) { G.flag.eis = 1; funk('Achtung, Glatteis! Fuss vom Gas, sonst rutschst du von der Spur.'); } } if (flut) { if (Math.abs(t.v) > 1 && Math.random() < dt * 24) fx.puff(t.x + (Math.random() - 0.5) * 7, t.y + 0.8, t.z + (Math.random() - 0.5) * 7, 1.3, '#bff0f2', 3); if (!G.flag.flut) { G.flag.flut = 1; funk('Die Flut ist da! Im Wasser kommst du nur langsam voran.'); } } t.h += ((t.v * Math.tan(ang)) / 6.2) * dt;
     if (DD.store.d.set.hilfe && !inp.left && !inp.right && Math.abs(t.v) > 2 && Math.abs(t.s - S.gas) > 40) { const q = W.at(t.s + t.dir * Math.abs(t.v) * 0.45), want = Math.atan2(q.tx * t.dir, q.tz * t.dir), d = DD.angle(want - t.h); if (Math.abs(d) < 0.7) t.h += d * 2.2 * dt; }
     t.x += Math.sin(t.h) * t.v * dt; t.z += Math.cos(t.h) * t.v * dt;
-    for (const d of T.devils) { const q = Math.hypot(d.x - t.x, d.z - t.z); if (q < 9) { const k = (1 - q / 9) * 7 * dt; const w = W.at(t.s); t.x += -w.tz * Math.sign(t.off - d.off || 1) * k; t.z += w.tx * Math.sign(t.off - d.off || 1) * k; t.h += Math.sin(time * 5) * 0.3 * dt; t.v *= 1 - 0.35 * dt; if (!G.flag.devil) { G.flag.devil = 1; funk('Hui, eine Windhose! Halte an und lass sie vorbeiziehen, sonst reisst sie Gestein aus der Mulde.'); } } const dx = d.x - t.x, dz = d.z - t.z, sn = Math.sin(t.h), cs = Math.cos(t.h); if (Math.abs(dx * sn + dz * cs) < t.hl + 1.2 && Math.abs(dx * cs - dz * sn) < t.hw + 1.2 && G.verlust(true)) { shake = 0.4; DD.audio.fx('warn'); } }
-    for (const o of T.orcas) if (o.m.visible && Math.abs(o.s - t.s) < t.hl + 1.8 && Math.abs(o.off - t.off) < t.hw + 3 && o.y - t.y < 9 && G.verlust(true)) { shake = 0.5; DD.audio.fx('warn'); if (!G.flag.orca) { G.flag.orca = 1; funk('Platsch! Der Orca hat deine Mulde gestreift. Warte vor dem Becken, bis er gesprungen ist.'); } }
+    for (const d of T.devils) { const q = Math.hypot(d.x - t.x, d.z - t.z); if (q < 9) { const k = (1 - q / 9) * 7 * dt; const w = W.at(t.s); t.x += -w.tz * Math.sign(t.off - d.off || 1) * k; t.z += w.tx * Math.sign(t.off - d.off || 1) * k; t.h += Math.sin(time * 5) * 0.3 * dt; t.v *= 1 - 0.35 * dt; if (!G.flag.devil) { G.flag.devil = 1; funk('Hui, eine Windhose! Halte an und lass sie vorbeiziehen, sonst gibt es einen Schaden.'); } } const dx = d.x - t.x, dz = d.z - t.z, sn = Math.sin(t.h), cs = Math.cos(t.h); if (Math.abs(dx * sn + dz * cs) < t.hl + 1.2 && Math.abs(dx * cs - dz * sn) < t.hw + 1.2 && G.schaden('wind')) return; }
+    for (const o of T.orcas) if (o.m.visible && Math.abs(o.s - t.s) < t.hl + 1.8 && Math.abs(o.off - t.off) < t.hw + 3 && o.y - t.y < 9 && G.schaden('orca')) return;
     let q = W.project(t.x, t.z, t.s); t.s = q.s; t.off = q.off; const lim = W.limits(t.s), c = DD.clamp(t.off, -lim.l + 0.4, lim.r - 0.4);
     if (c !== t.off) { const e = Math.min(Math.abs(c - t.off), 14 * dt + 0.02) * Math.sign(c - t.off), w = W.at(t.s); t.x += -w.tz * e; t.z += w.tx * e; t.off += e; t.v *= 1 - 1.4 * dt; const want = Math.atan2(w.tx * t.dir, w.tz * t.dir); t.h += DD.angle(want - t.h) * Math.min(1, 2 * dt); }
     if ((t.s < 4 && t.dir * t.v < 0) || (t.s > W.len - 9 && t.dir * t.v > 0)) t.v *= 0.8;
@@ -107,20 +112,20 @@
     const sp = Math.abs(t.v); if (sp > 3 && !(t.s > S.townA - 50 && t.s < S.townB + 50) && Math.random() < dt * (off0 ? 22 : 11)) { const bx = t.x - Math.sin(t.h) * 5, bz = t.z - Math.cos(t.h) * 5; fx.puff(bx + (Math.random() - 0.5) * 5, t.y + 0.6, bz, 1.1 + sp * 0.04, DD.sc.staub); }
   }
   const crash = (v0) => { t.v = -Math.sign(t.v || 1) * Math.min(4, 1.5 + Math.abs(t.v) * 0.25); shake = 0.5; DD.audio.fx('krach'); G.r.hits++; for (let i = 0; i < 8; i++) fx.puff(t.x + Math.sin(t.h) * 6, t.y + 2, t.z + Math.cos(t.h) * 6, 1.4, '#ffffff'); };
-  const ZUG = () => ({ wueste: 'Güterzug', alpen: 'Bergbahn', strand: 'Strandbahn' })[DD.sc.id];
+  const ZUG = () => ({ wueste: 'Schnellzug', alpen: 'Alpenexpress', strand: 'Strandbahn' })[DD.sc.id];
   const event = (n, d) => {
-    if (G.mode !== 'spiel') return; const r = G.r;
+    if (G.mode !== 'spiel' || (G.rep && n !== 'platsch' && n !== 'autohupe')) return;
     if (n === 'unfall') { crash(); G.pay(-200, 'Blechschaden an einem Auto'); } if (n === 'tier') { crash(); const w = d.typ === 'wanderer', b = d.typ === 'badegast'; DD.audio.fx(w || b ? 'hui' : 'muh'); G.pay(-150, w ? 'Wanderer erschreckt! Hupe (H), dann warten sie' : b ? 'Badegast erschreckt! Hupe (H) macht ihm Beine' : 'Kuh erschreckt! Hupe (H) macht ihr Beine'); }
-    if (n === 'platsch') { if (Math.abs(d.s - t.s) < 160) DD.audio.fx('platsch'); return; } if (n === 'hindernis') { crash(); G.pay(-80, d.name + ' gerammt'); } if (n === 'zug') { crash(); t.v = -9 * Math.sign(1); G.pay(-500, ZUG() + ' übersehen'); }
-    if (n === 'unfall' || n === 'tier' || n === 'zug' || (n === 'hindernis' && !d.bezahlt)) { if (G.verlust() && d) d.bezahlt = n === 'hindernis'; }
+    if (n === 'platsch') { if (Math.abs(d.s - t.s) < 160) DD.audio.fx('platsch'); return; } if (n === 'hindernis') { if (!G.schaden(d.rock ? (DD.sc.meer ? 'stern' : 'fels') : 'bau', d) && !d.rock) t.v = -2 * Math.sign(t.v || 1); } if (n === 'zug') { crash(); t.v = -9 * Math.sign(1); G.pay(-500, ZUG() + ' übersehen'); }
     if (n === 'autohupe') DD.audio.fx('auto'); if (n === 'ausparker') { DD.audio.fx('auto'); U().toast('Achtung', 'Ein Auto parkt aus', 'info'); }
   };
   G.hupe = () => { DD.audio.fx('hupe'); T.hupe(t); };
-  G.reset = () => { if (!t.on) return; const d = t.dir; putTruck(t.s, 4.5 * d, d); U().toast('Dumper zurück auf die Strasse gestellt', '', 'info'); };
+  G.reset = () => { if (!t.on || G.rep) return; const d = t.dir; putTruck(t.s, 4.5 * d, d); U().toast('Dumper zurück auf die Strasse gestellt', '', 'info'); };
   G.tow = () => { G.r.fuel = TANK / 2; G.pay(-500, 'Abgeschleppt, halber Tank Diesel inbegriffen'); G.flag.dry = 0; };
   G.fuelMax = () => TANK; G.fill = (l) => { const r = G.r, n = Math.min(l, TANK - r.fuel, Math.max(0, r.cash / PRICE)); if (n < 1) return 0; r.fuel += n; r.cash -= n * PRICE; return n; }; G.buyCan = (n) => { const r = G.r; if (n > 0 ? r.cans >= 6 || r.cash < CAN : r.cans <= 0) return false; r.cans += n; r.cash -= n * CAN; truck.setCans(r.cans); return true; };
 
   function ziele(dt) {
+    if (G.rep) return;
     const r = G.r, still = Math.abs(t.v) < 0.7, g = Math.abs(t.s - S.gas) < 11 && t.off > 12.5; G.prompt = null;
     if (t.on && g) { if (still && !G.gasDone) { G.gasDone = true; t.v = 0; U().station(); } else if (!still && !G.gasDone) G.prompt = 'Anhalten zum Tanken'; else if (G.gasDone) G.prompt = 'Leertaste: Tankstelle nochmals öffnen'; if (G.gasDone && inp.act && !G.actOld) U().station(); } else G.gasDone = false;
     if (G.phase === 'fahrt' && Math.abs(t.s - S.dump) < 4.5 && Math.abs(t.off) < 6 && t.dir > 0) {
@@ -128,23 +133,23 @@
       else G.prompt = 'Auf dem gelben Rost anhalten';
     } else if (G.phase === 'fahrt') { t.tilt = DD.damp(t.tilt, 0, 3, dt); if (t.s > S.dump + 5 && t.off < 12) G.prompt = 'Zu weit: etwas zurücksetzen'; }
     if (G.phase === 'rueckfahrt') { t.tilt = DD.damp(t.tilt, 0, 3, dt); if (t.s < 46) { G.prompt = 'Anhalten zum Beladen'; if ((still && t.s < 40) || t.s < 16) { t.on = false; G.phase = 'warten'; U().fade(() => enter('laden')); } } }
-    if (t.on && !G.prompt) { { const b = T.blocks.find((b) => !b.weg && (b.s - t.s) * t.dir > 0 && (b.s - t.s) * t.dir < (b.rock ? 55 : 95) && Math.abs(b.off - t.off) < b.hw + t.hw + 0.4); if (b) G.prompt = b.rock ? DD.sc.brock + ': ausweichen!' : 'Baustelle: links vorbei, Gegenverkehr beachten'; else { const h = T.herden.find((h) => h.wait <= 0 && (h.s - t.s) * t.dir > 0 && Math.abs(h.s - t.s) < 80 && h.list.some((k) => Math.abs(k.u) < 12)); if (h) G.prompt = `${h.typ === 'wanderer' ? 'Wanderer' : DD.sc.tier.viele} auf der Strasse: warten oder hupen${document.body.classList.contains('touch') ? '' : ' (H)'}`; } }
+    if (t.on && !G.prompt) { { const b = T.blocks.find((b) => !b.weg && (b.s - t.s) * t.dir > 0 && (b.s - t.s) * t.dir < (b.rock ? 55 : 95) && Math.abs(b.off - t.off) < b.hw + t.hw + 0.4); if (b) G.prompt = b.rock ? DD.sc.brock + ': ausweichen!' : 'Baustelle: links vorbei, die Autos warten'; else { const h = T.herden.find((h) => h.wait <= 0 && (h.s - t.s) * t.dir > 0 && Math.abs(h.s - t.s) < 80 && h.list.some((k) => Math.abs(k.u) < 12)); if (h) G.prompt = `${h.typ === 'wanderer' ? 'Wanderer' : DD.sc.tier.viele} auf der Strasse: warten oder hupen${document.body.classList.contains('touch') ? '' : ' (H)'}`; } }
       const vorn = (z, m) => (z.s - t.s) * t.dir > -8 && (z.s - t.s) * t.dir < m, zn = T.zonen.find((z) => vorn(z, 75)); if (zn && !G.prompt) { if (zn.art === 'eis') G.prompt = 'Glatteis: langsam fahren'; else if (zn.steigt) G.prompt = 'Flut: warten oder langsam durchs Wasser'; }
-      if (G.phase === 'fahrt') { const o = T.orcas.find((o) => vorn(o, 85)); if (o) G.prompt = o.warn ? 'Orca springt: jetzt nicht unten durch!' : `Orca-Becken: nächster Sprung in ${Math.ceil(o.rest)}`; }
-      if (G.phase === 'fahrt' && T.devils.some((d) => (d.s - t.s) * t.dir > -20 && (d.s - t.s) * t.dir < 90)) G.prompt = 'Windhose: warten, bis sie neben der Strasse ist'; if (T.railClosed && Math.abs(t.s - S.rail) < 90 && (S.rail - t.s) * t.dir > 0) G.prompt = ZUG() + ': vor der Schranke anhalten'; const l = W.lights.find((l) => l.state !== 'g' && (l.s - t.dir * 13 - t.s) * t.dir > 0 && Math.abs(l.s - t.s) < 75); if (l) G.prompt = l.state === 'r' ? `Rote Ampel: vor der Linie anhalten (${Math.ceil(l.left)})` : 'Gelb: bremsen'; }
+      { const o = T.orcas.find((o) => vorn(o, 85)); if (o) G.prompt = o.warn ? 'Orca springt: jetzt nicht unten durch!' : `Orca-Becken: nächster Sprung in ${Math.ceil(o.rest)}`; }
+      if (T.devils.some((d) => (d.s - t.s) * t.dir > -20 && (d.s - t.s) * t.dir < 90)) G.prompt = 'Windhose: warten, bis sie neben der Strasse ist'; if (T.railClosed && Math.abs(t.s - S.rail) < 90 && (S.rail - t.s) * t.dir > 0) G.prompt = ZUG() + ': vor der Schranke anhalten'; const l = W.lights.find((l) => l.state !== 'g' && (l.s - t.dir * 13 - t.s) * t.dir > 0 && Math.abs(l.s - t.s) < 75); if (l) G.prompt = l.state === 'r' ? `Rote Ampel: vor der Linie anhalten (${Math.ceil(l.left)})` : 'Gelb: bremsen'; }
   }
 
   /* ---------- Steinwerk ---------- */
-  function verarbeiten() { const r = G.r; r.loads++; const w = r.ware; G.neu = platten(w); G.phase = 'verarbeiten'; G.prompt = null; t.on = false; G.cut = 0; load = 0; truck.setLoad(0); G.shot = flat.fill; G.sold = false; sag(w < 1 ? `Nur ${prozent(w)} der Ladung sind angekommen. Das drückt den Preis.` : r.loads % 2 ? 'Erste Hälfte ist drin. Noch eine Fuhre, dann ist der Tieflader voll!' : 'Der Tieflader wird voll. Das gibt Geld!'); r.phase = 'rueckfahrt'; r.scoops = 0; if (r.loads % 2 === 0) { r.flats++; G.erloes = Math.round((ERLOES * ((r.tief || 1) + w)) / 20) * 10; r.cash += G.erloes; } else r.tief = w; save(); }
+  function verarbeiten() { const r = G.r; r.loads++; G.neu = platten(); G.phase = 'verarbeiten'; G.prompt = null; t.on = false; G.cut = 0; load = 0; truck.setLoad(0); G.shot = flat.fill; G.sold = false; sag(r.loads % 2 ? 'Erste Hälfte ist drin. Noch eine Fuhre, dann ist der Tieflader voll!' : 'Der Tieflader wird voll. Das gibt Geld!'); r.phase = 'rueckfahrt'; r.scoops = 0; if (r.loads % 2 === 0) { r.flats++; G.erloes = ERLOES; r.cash += G.erloes; } save(); }
   function cut(dt) {
     G.cut += dt; const c = G.cut, dx = W.at(S.dump).x; t.tilt = DD.damp(t.tilt, 0, 1.5, dt);
     if (c < 2.6 && Math.random() < dt * 26) { const k = Math.random(); fx.rock(W.belt.x, 1 + k * 12, -101 + k * 31, 1, 0.55, DD.sc.brocken[k > 0.5 ? 0 : 1], -9, 0.35); } if (c > 1 && c < 6 && Math.random() < dt * 9) fx.puff(dx + 17, 3, -61, 1.2, '#fff');
     for (let i = 0; i < G.neu; i++) { const m = flat.slabs[flat.fill + i], u = (c - 2.2 - i * 0.75) / 1.1; if (!m || u < 0) continue; m.visible = true; if (u >= 1) { if (!m.userData.set) { m.userData.set = 1; DD.audio.fx('klick'); } m.position.copy(m.userData.home); continue; } const h = m.userData.home, L0 = flat.root.worldToLocal(new THREE.Vector3(dx + 17 + Math.min(1, u * 1.6) * 11, 2.7, -64)), k = DD.smooth(0.62, 1, u); m.position.set(DD.lerp(L0.x, h.x, k), DD.lerp(L0.y, h.y, k) + Math.sin(k * Math.PI) * 1.6, DD.lerp(L0.z, h.z, k)); }
-    if (c > 7) { const full = G.r.loads % 2 === 0; if (full && !G.sold) { G.sold = true; U().toast('+' + DD.chf(G.erloes), G.erloes < ERLOES ? 'Tieflader verkauft, aber nicht ganz voll' : `Ein Tieflader voll mit ${DD.sc.ware} verkauft`, 'gut'); U().bump(); DD.audio.fx('sieg'); fx.confetti(W.bay.x, 6, W.bay.z); } if (full) { flat.gone += dt * (2 + flat.gone * 0.35); flat.root.position.x = W.bay.x + flat.gone * 2.4; } if (c > (full ? 10.4 : 7.6)) { flat.slabs.forEach((s) => (s.userData.set = 0)); if (full) flatHome(); else flat.fill = G.neu; G.phase = 'warten'; if (G.r.flats >= G.L.flat) fertig(); else U().zurueck(); } }
+    if (c > 7) { const full = G.r.loads % 2 === 0; if (full && !G.sold) { G.sold = true; U().toast('+' + DD.chf(G.erloes), `Ein Tieflader voll mit ${DD.sc.ware} verkauft`, 'gut'); U().bump(); DD.audio.fx('sieg'); fx.confetti(W.bay.x, 6, W.bay.z); } if (full) { flat.gone += dt * (2 + flat.gone * 0.35); flat.root.position.x = W.bay.x + flat.gone * 2.4; } if (c > (full ? 10.4 : 7.6)) { flat.slabs.forEach((s) => (s.userData.set = 0)); if (full) flatHome(); else flat.fill = G.neu; G.phase = 'warten'; if (G.r.flats >= G.L.flat) fertig(); else U().zurueck(); } }
   }
   G.zurueck = (selbst) => { const r = G.r; if (selbst) U().fade(() => enter('rueckfahrt')); else { r.cash -= 150; r.time += 90; const c0 = r.cash; r.fuel = Math.max(60, r.fuel - 60); G.fill(9999); while (r.cans < 2 && G.buyCan(1)); r.fuel = Math.max(200, r.fuel - 110); U().toast('−' + DD.chf(150 + c0 - r.cash), 'Aushilfsfahrer, Diesel und Kanister', 'schlecht'); U().fade(() => enter('laden')); } };
   function fertig() {
-    const r = G.r, L = G.L, tb = Math.max(0, Math.round((L.par - r.time) * 4)), sb = Math.max(0, 800 - r.hits * 150 - r.fines * 150), st = 1 + (r.time <= L.par ? 1 : 0) + (r.hits + r.fines <= (L.flat > 2 ? 2 : 0) ? 1 : 0), pts = Math.max(0, Math.round(r.cash + tb + sb));
+    const r = G.r, L = G.L, tb = Math.max(0, Math.round((L.par - r.time) * 4)), sb = Math.max(0, 800 - r.hits * 150 - r.fines * 150), st = 1 + (r.time <= L.par ? 1 : 0) + (r.hits + r.fines === 0 ? 1 : 0), pts = Math.max(0, Math.round(r.cash + tb + sb));
     G.mode = 'ende'; t.on = false; const d = DD.store.d; d.stars[L.id] = Math.max(d.stars[L.id] || 0, st); d.run = null; DD.store.save(); DD.audio.fx('sieg'); U().ende({ r, L, tb, sb, st, pts, i: G.i });
   }
 
@@ -163,6 +168,8 @@
     const f = [Math.sin(t.h), Math.cos(t.h)], a = W.ground(t.x + f[0] * 3.1, t.z + f[1] * 3.1), b = W.ground(t.x - f[0] * 2.9, t.z - f[1] * 2.9), l = W.ground(t.x + f[1] * 2.5, t.z - f[0] * 2.5), r = W.ground(t.x - f[1] * 2.5, t.z + f[0] * 2.5);
     const y = (a + b) / 2, k = snap ? 99 : 9; t.y = DD.damp(t.y, y, k, dt); t.p = DD.damp(t.p, Math.atan2(b - a, 6), k, dt); t.r = DD.damp(t.r, Math.atan2(l - r, 5) * 0.8, k, dt); t.dip = DD.damp(t.dip || 0, 0, 5, dt);
     truck.root.position.set(t.x, t.y, t.z); truck.root.rotation.set(t.p, t.h, t.r, 'YXZ'); truck.body.position.y = Math.sin(time * 23) * (t.on ? 0.018 : 0.006) - t.dip; truck.body.rotation.z = DD.damp(truck.body.rotation.z, t.st * Math.min(1, Math.abs(t.v) / 12) * 0.05, 5, dt); truck.body.rotation.x = DD.damp(truck.body.rotation.x, inp.brake && t.v > 3 ? 0.025 : inp.gas && t.v < 8 && t.on ? -0.015 : 0, 5, dt); truck.bed.rotation.x = -t.tilt;
+    const q0 = G.rep, hub = q0 ? DD.smooth(REP, REP - 0.5, q0.t) * DD.smooth(0, 1, q0.t) : 0; if (q0) { truck.root.rotation.z += (q0.rad === 0 ? -1 : q0.rad === 1 ? 1 : 0) * 0.075 * hub; if (q0.rad < 0) truck.body.position.y += Math.abs(Math.sin(time * 9)) * 0.06; }
+    truck.wheels.forEach((w, i) => { const platt = q0 && q0.rad === i; w.piv.scale.y = DD.damp(w.piv.scale.y, platt ? 0.62 : 1, 9, dt); w.piv.position.y = 1.55 * w.piv.scale.y; });
     for (const w of truck.wheels) { w.w.rotation.x += (t.v * dt) / 1.55; if (w.f) w.piv.rotation.y = t.st * 0.45; }
     if (G.phase === 'laden') exc.pose(ex.a, ex.r, ex.h, ex.c);
     const bob = Math.sin(time * 4) * 0.5; ring.visible = G.mode === 'spiel' && G.phase === 'laden' && G.r.scoops < 10 && (ex.st === 'leer' || ex.st === 'voll');

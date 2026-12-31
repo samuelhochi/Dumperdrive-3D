@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dumper Drive 3D</title>
-<meta name="claude:search" content="Ein 3D-Fahrspiel im Cartoon-Stil: Man belädt mit einem Riesenbagger einen Mulden-Dumper, fährt durch Wüste, Schweizer Schneeberge oder der Küste entlang zum Werk und verkauft Tieflader voller Steinplatten, Kristalle oder Salz. Mit drei Szenen, je sechs Levels, Tankstelle, Ampeln, Verkehr und Rangliste. Helle, flache Farben, blauer Himmel. Auch bekannt als Truck-Simulator, Bagger-Spiel, driving game.">
+<meta name="claude:search" content="Ein 3D-Fahrspiel im Cartoon-Stil: Man belädt mit einem Riesenbagger einen Mulden-Dumper, fährt durch Wüste, Schweizer Schneeberge oder der Küste entlang zum Werk und verkauft Tieflader voller Steinplatten, Kristalle oder Salz. Mit drei Szenen, je einem Tag- und Nachtlevel, Tankstelle, Ampeln, Verkehr und Rangliste. Helle, flache Farben, blauer Himmel. Auch bekannt als Truck-Simulator, Bagger-Spiel, driving game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
@@ -53,6 +53,10 @@
 <div id="toasts" aria-live="polite"></div>
 <div id="laden" hidden role="status"><p>Unterwegs zur Szene <span></span> …</p></div>
 <div id="blende"></div><div id="blitz"></div>
+<script>
+// GitHub-Seite: nach einem Update einmal alle Dateien frisch holen, damit nie alte und neue gemischt laufen
+(async () => { const V = '3.0.0', K = 'dumperdrive3d.version'; try { if (!location.hostname.endsWith('github.io') || localStorage.getItem(K) === V) return; localStorage.setItem(K, V); await Promise.all([...'core scenes vehicles figuren world orte traffic store audio game ui'.split(' ').map((n) => `js/${n}.js`), 'css/style.css'].map((u) => fetch(u, { cache: 'reload' }))); location.reload(); } catch { /* Spiel startet trotzdem */ } })();
+</script>
 <script src="lib/three.min.js"></script>
 <script src="js/core.js"></script>
 <script src="js/scenes.js"></script>

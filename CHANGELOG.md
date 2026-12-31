@@ -1,5 +1,16 @@
 # Änderungen
 
+## 3.0.0 – 31.12.2026
+
+- Zwei Levels pro Szene, Tag und Nacht, beide mit allen Hindernissen und je einem Tieflader
+- Hindernisse kosten keine Ladung mehr: Ein Schaden bedeutet 10 Sekunden Reparatur und CHF 500
+- Baustelle rundum abgesperrt, Autos warten davor und lassen den Dumper durch, auch an der Tankstelle
+- Wanderer und Badegäste sind Menschen mit passender Ausrüstung, am Strand stehen Strandkörbe
+- Schnellzug in der Wüste, roter Panorama-Alpenexpress in den Schneebergen
+- Salzberge in Off-White mit sichtbarer Körnung
+- Eine einzige Rangliste über alle Szenen und Levels
+- Drei Sterne für Zeit und fehlerfreie Fahrt, mit mehr Zeit als bisher
+
 ## 2.0.0 – 31.12.2026
 
 - Zwei neue Szenen: Schneeberge mit Bergdorf und Kristallwerk, Strand mit Saline und Salzwerk, je sechs Levels

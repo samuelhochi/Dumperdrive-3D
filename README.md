@@ -2,13 +2,13 @@
 
 3D-Spiel im Cartoon-Stil für den Browser. Ein Riesenbagger belädt den Dumper, dieser bringt die Ladung durch Landschaft und Ort zum Werk. Zwei Fuhren füllen einen Tieflader und bringen CHF 3’100.
 
-Drei Szenen mit je sechs Levels stehen zur Wahl:
+Drei Szenen stehen zur Wahl, jede bei Tag und bei Nacht mit allen Hindernissen. Pro Level wird ein Tieflader gefüllt:
 
 | Szene | Ladung und Ziel | Besondere Hindernisse |
 |---|---|---|
-| Wüste | Gestein zum Steinwerk | Windhosen, Kühe, Felsbrocken |
-| Schneeberge | Kristallgestein zum Kristallwerk | Wanderer, Kühe, Glatteis |
-| Strand | Salz zum Salzwerk | Springende Orcas, Badegäste, Seesterne, Flut |
+| Wüste | Gestein zum Steinwerk | Windhosen, Kühe, Felsbrocken, Schnellzug |
+| Schneeberge | Kristallgestein zum Kristallwerk | Wanderer, Kühe, Glatteis, Alpenexpress |
+| Strand | Salz zum Salzwerk | Springende Orcas, Badegäste, Seesterne, Flut, Strandbahn |
 
 Die Farben von Bagger und Dumper lassen sich in den Einstellungen getrennt wählen.
 
