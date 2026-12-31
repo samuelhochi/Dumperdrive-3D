@@ -55,7 +55,7 @@
 <div id="blende"></div><div id="blitz"></div>
 <script>
 // GitHub-Seite: nach einem Update einmal alle Dateien frisch holen, damit nie alte und neue gemischt laufen
-(async () => { const V = '3.0.0', K = 'dumperdrive3d.version'; try { if (!location.hostname.endsWith('github.io') || localStorage.getItem(K) === V) return; localStorage.setItem(K, V); await Promise.all([...'core scenes vehicles figuren world orte traffic store audio game ui'.split(' ').map((n) => `js/${n}.js`), 'css/style.css'].map((u) => fetch(u, { cache: 'reload' }))); location.reload(); } catch { /* Spiel startet trotzdem */ } })();
+(async () => { const V = '3.1.0', K = 'dumperdrive3d.version'; try { if (!location.hostname.endsWith('github.io') || localStorage.getItem(K) === V) return; localStorage.setItem(K, V); await Promise.all([...'core scenes vehicles figuren world orte mond traffic store audio game ui'.split(' ').map((n) => `js/${n}.js`), 'css/style.css'].map((u) => fetch(u, { cache: 'reload' }))); location.reload(); } catch { /* Spiel startet trotzdem */ } })();
 </script>
 <script src="lib/three.min.js"></script>
 <script src="js/core.js"></script>
@@ -64,6 +64,7 @@
 <script src="js/figuren.js"></script>
 <script src="js/world.js"></script>
 <script src="js/orte.js"></script>
+<script src="js/mond.js"></script>
 <script src="js/traffic.js"></script>
 <script src="js/store.js"></script>
 <script src="js/audio.js"></script>

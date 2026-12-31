@@ -261,7 +261,7 @@
   function mine(scene) {
     const g = new Geo(), E = W.ex, R = DD.rng(9), px = E.x + 6.5, pz = E.z + 14;
     const cs = DD.sc.id === 'wueste' ? ['#b98462', '#a5714f', '#c99a78', '#9b8d8a', '#d9b08c', '#dd9560'] : [...DD.sc.steine, DD.sc.haufen];
-    g.sph(1, DD.sc.haufen, px, FLOOR - 0.5, pz, { sx: 12, sy: 4.6, sz: 7.5, n: 20, ry: -0.4 }); g.sph(1, DD.sc.id === 'wueste' ? '#a9775a' : DD.sc.steine[1], px + 5, FLOOR - 0.5, pz + 4, { sx: 11, sy: 7.4, sz: 7, n: 18 });
+    g.sph(1, DD.sc.haufen, px, FLOOR - 0.5, pz, { sx: 12, sy: 4.6, sz: 7.5, n: 20, ry: -0.4 }); g.sph(1, DD.sc.id === 'wueste' ? '#a9775a' : DD.sc.id === 'mond' ? '#a5a1ca' : DD.sc.steine[1], px + 5, FLOOR - 0.5, pz + 4, { sx: 11, sy: 7.4, sz: 7, n: 18 });
     for (let i = 0; i < 110; i++) { const a = R() * 6.28, q = Math.sqrt(R()), x = px + 2 + Math.cos(a) * q * 13, z = pz + 1 + Math.sin(a) * q * 8.5; g.add(DD.rock(i % 12), cs[i % 6], x, FLOOR + Math.max(0.1, 4.6 * Math.sqrt(Math.max(0, 1 - q * q))) * (0.75 + R() * 0.3) - 0.2, z, { s: 0.5 + R() * 1.0, ry: R() * 6 }); }
     // Container, Fässer, Flutlicht
     g.rbox(7, 3, 3, '#fff0d8', 24, FLOOR + 1.6, 6, { r: 0.1 }); g.rbox(7.4, 0.3, 3.4, '#e2705a', 24, FLOOR + 3.2, 6, { r: 0.1 }); g.box(1.2, 2.1, 0.1, '#8a5d52', 23, FLOOR + 1.2, 4.45); g.box(1.8, 1, 0.1, '#a9d6e8', 25.6, FLOOR + 1.9, 4.45);
@@ -272,7 +272,7 @@
 
   function rail(scene) {
     const g = new Geo(), x = 1200, y = DD.sc.railY; for (let z = -400; z < 400; z += 1.6) { if (Math.abs(z + 62) < 10) continue; g.box(4.4, 0.25, 0.7, '#a0704f', x, y + 0.02, z); } for (const o of [-1.25, 1.25]) g.box(0.22, 0.32, 800, '#8b8d9b', x + o, y + 0.2, 0); g.box(5.4, 0.18, 19, '#8f8da3', x, y + 0.06, -62);
-    scene.add(g.mesh({ cast: false })); W.gates = [];
+    if (DD.sc.id === 'mond') { const b = new Geo(), l = new Geo(); b.box(2.2, 0.5, 800, '#f4f4fb', x, y - 0.02, 0); for (let z = -400; z < 400; z += 12) if (Math.abs(z + 62) > 14) b.box(4.6, 0.3, 1.6, '#8f8cb4', x, y - 0.05, z); for (const o of [-1, 1]) l.box(0.24, 0.12, 800, '#35f0ff', x + o, y + 0.28, 0); scene.add(b.mesh({ cast: false }), DD.mesh(l.build(), { mat: DD.glimm, cast: false })); } else scene.add(g.mesh({ cast: false })); W.gates = [];
     for (const d of [-1, 1]) { const b = new Geo(), px = x - d * 9, pz = -62 + d * 10.6; const yy = W.ground(px, pz); b.cyl(0.18, 0.18, 4.6, '#fffaf0', 0, 2.3, 0); b.box(0.1, 0.4, 2.6, '#fffaf0', -d * 0.24, 4.2, 0, { rx: 0.7 }); b.box(0.1, 0.4, 2.6, '#fffaf0', -d * 0.28, 4.2, 0, { rx: -0.7 }); b.rbox(0.5, 1.1, 0.8, '#5b5e6d', 0, 1.2, 0, { r: 0.1 }); const m = b.mesh(); m.position.set(px, yy, pz); scene.add(m);
       const a = new Geo(); for (let i = 0; i < 9; i++) a.rbox(0.2, 0.3, 1.1, i % 2 ? '#fffaf0' : '#ff5a4a', 0, 0, -d * (0.6 + i * 1.1), { r: 0.05 }); const arm = a.mesh(); arm.position.set(px, yy + 1.4, pz); arm.rotation.x = d * 1.45; scene.add(arm); const bl = []; for (const o of [-0.7, 0.7]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8), new THREE.MeshBasicMaterial({ color: '#7a3a3a' })); l.position.set(px - d * 0.3, yy + 3.0, pz + o); scene.add(l); bl.push(l); } W.gates.push({ arm, d, bl }); }
   }
@@ -294,13 +294,13 @@
   }
   // Laternenlicht: Schein an der Lampe und heller Kreis am Boden
   function laternen(root) {
-    W.glut = new THREE.Group(); W.glut.visible = !!W.dunkel; if (W.lampen.length) { W.glut.add(W.lichter(W.lampen, 7)); const g = new Geo(); for (const [x, , z] of W.lampen) { const q = new THREE.CircleGeometry(5.4, 20); q.rotateX(-Math.PI / 2); g.add(q, '#ffffff', x, W.ground(x, z) + 0.16, z); } const m = new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); W.glut.add(m); } root.add(W.glut);
+    W.glut = new THREE.Group(); W.glut.visible = !!W.dunkel; if (W.lampen.length) { W.glut.add(W.lichter(W.lampen, 7)); const g = new Geo(); for (const [x, , z] of W.lampen) { const q = new THREE.CircleGeometry(5.4, 20); q.rotateX(-Math.PI / 2); g.add(q, '#ffffff', x, W.ground(x, z) + 0.16, z); } const m = new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ color: DD.sc.id === 'mond' ? '#6f8cff' : '#ffd98a', transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); W.glut.add(m); } root.add(W.glut);
   }
   W.setSky = (o) => {
     const u = W.sky.material.uniforms; u.a.value.set(o.top); u.b.value.set(o.mid); u.c.value.set(o.low); W.scene.fog.color.set(o.low); W.scene.fog.near = o.near || 260; W.scene.fog.far = o.far || 1900;
     W.sun.color.set(o.sun); W.sun.intensity = o.si; W.hemi.color.set(o.hs || '#dcefff'); W.hemi.groundColor.set(o.hg || '#f0c9a0'); W.hemi.intensity = o.hi; W.sunDir.set(...o.dir).normalize();
     W.clouds.material.color.set(o.cloud || '#ffffff'); W.clouds.material.emissive.set(o.cloudE || '#aeb9d6');
-    W.dunkel = !!o.nacht; W.sterne.visible = W.dunkel; W.mond.position.copy(W.sunDir).multiplyScalar(2600); if (W.glut) W.glut.visible = W.dunkel;
+    W.dunkel = !!o.nacht; W.sterne.visible = W.dunkel || !!o.sterne; W.mond.visible = !o.planet; W.clouds.visible = !o.planet; W.mond.position.copy(W.sunDir).multiplyScalar(2600); if (W.glut) W.glut.visible = W.dunkel;
   };
   W.build = (scene) => {
     W.scene = scene; scene.fog = new THREE.Fog('#cfeaf7', 260, 1900); W.sunDir = new THREE.Vector3(-0.5, 1, 0.45);
@@ -309,6 +309,7 @@
   };
   // Baut die Landschaft der gewählten Szene auf und räumt die alte weg
   W.load = () => {
+    if (W.himmel) { W.sky.remove(W.himmel); W.himmel.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); }); W.himmel = null; }
     if (W.root) { W.scene.remove(W.root); W.root.traverse((o) => { o.geometry?.dispose(); if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); }); }
     const g = (W.root = new THREE.Group()), ort = DD.orte[DD.sc.id]; W.becken = []; W.lampen = []; W.tick = null; route(); if (ort) ort.plane?.(); W.szene = DD.sc.id;
     g.add(terrain(), roads()); if (ort) ort.bauen(g); else { nature(g); town(g); } verkehr(g); plant(g); mine(g); rail(g); laternen(g); W.scene.add(g);
@@ -328,7 +329,7 @@
       rock: (x, y, z, v = 3, s = 0.35, col = '#b98462', fl = -999, l = 1.4) => put(rocks, x, y, z, r(v), Math.random() * v * 0.6, r(v), s * (0.6 + Math.random() * 0.8), l, col, fl),
       confetti: (x, y, z) => { for (let i = 0; i < 70; i++) put(rocks, x + r(6), y, z + r(6), r(16), 9 + Math.random() * 9, r(16), 0.22 + Math.random() * 0.2, 2.6, ['#ff8a70', '#ffd46b', '#7cc7e8', '#8fd19e', '#f79ab5'][i % 5], -999); },
       update(dt) {
-        for (const S2 of [puffs, rocks]) { for (let i = 0; i < N; i++) { const q = S2.p[i]; if (q.l <= 0) continue; q.l -= dt; const u = 1 - q.l / q.L; if (S2 === rocks) q.vy -= 16 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < q.fl) { q.y = q.fl; q.vx *= 0.6; q.vz *= 0.6; q.vy = 0; } if (q.l <= 0) { S2.m.setMatrixAt(i, z0); continue; } const s = S2 === puffs ? q.s * (0.4 + u * 1.1) * (u > 0.6 ? (1 - u) / 0.4 : 1) : q.s * Math.min(1, q.l * 4); o.position.set(q.x, q.y, q.z); o.rotation.set(q.r + q.l * 5, q.r, q.l * 4); o.scale.setScalar(Math.max(0.001, s)); o.updateMatrix(); S2.m.setMatrixAt(i, o.matrix); } S2.m.instanceMatrix.needsUpdate = true; }
+        for (const S2 of [puffs, rocks]) { for (let i = 0; i < N; i++) { const q = S2.p[i]; if (q.l <= 0) continue; q.l -= dt; const u = 1 - q.l / q.L; if (S2 === rocks) q.vy -= (DD.sc.g || 16) * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < q.fl) { q.y = q.fl; q.vx *= 0.6; q.vz *= 0.6; q.vy = 0; } if (q.l <= 0) { S2.m.setMatrixAt(i, z0); continue; } const s = S2 === puffs ? q.s * (0.4 + u * 1.1) * (u > 0.6 ? (1 - u) / 0.4 : 1) : q.s * Math.min(1, q.l * 4); o.position.set(q.x, q.y, q.z); o.rotation.set(q.r + q.l * 5, q.r, q.l * 4); o.scale.setScalar(Math.max(0.001, s)); o.updateMatrix(); S2.m.setMatrixAt(i, o.matrix); } S2.m.instanceMatrix.needsUpdate = true; }
       },
     };
   };

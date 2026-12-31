@@ -1,4 +1,4 @@
-// Drei Szenen: Texte, Strecke, Farben und je ein Tag- und ein Nachtlevel. Der Ablauf ist überall gleich, die Hindernisse nicht.
+// Vier Szenen: Texte, Strecke, Farben und je ein Tag- und ein Nachtlevel. Der Ablauf ist überall gleich, die Hindernisse nicht.
 {
   const day = { top: '#2f9be8', mid: '#7cc8f5', low: '#d3eefa', sun: '#fff2d8', si: 2.7, hi: 1.75, dir: [-0.5, 1, 0.45] };
   const nacht = (sky, hg) => ({ ...sky, top: '#0c1644', mid: '#22397f', low: '#5568ac', sun: '#b9cbff', si: 0.85, hi: 1.15, dir: [0.55, 0.8, -0.4], hs: '#8fa3e6', hg, cloud: '#5b6aa6', cloudE: '#2b3870', nacht: 1 });
@@ -39,7 +39,20 @@
     werkF: { c: '#f6fbfd', rippe: '#cfe6ee', dach: '#2fa6b8', silo: '#ffffff', ring: '#ff9d8a', schild: ['#1f9bb0', '#ffffff'] },
   };
   strand.levels = zwei('b', sea, { cars: 21, crossCars: 3, cows: 6, cowGap: 11, orcas: 4, orcaGap: 4.2, flut: 2, use: 1.1, par: 1080 }, { text: 'Vier Orcas, Badegäste, zwei überflutete Stellen, Seesterne, die Strandbahn und die Baustelle in Coral Bay warten auf dich. Fülle einen Tieflader mit Salz.', tint: ['#1c8be6', '#ffe2a6'] }, { text: 'Dieselbe Strecke mit allen Hindernissen, aber nur im Licht von Mond, Laternen und Scheinwerfern.', tint: ['#132660', '#8a86a8'], hg: '#6a6a88' });
-  DD.scenes = [desert, alpen, strand];
+  const all = { top: '#080a26', mid: '#1d1b56', low: '#6a5cad', sun: '#fff8ea', si: 2.9, hi: 1.35, dir: [-0.5, 1, 0.45], hs: '#d6d4ff', hg: '#8e8ac0', near: 420, far: 2700, sterne: 1, planet: 1 };
+  const mond = {
+    id: 'mond', name: 'Mond', text: 'Edelsteinkrater, Raumschiffe und Luna City', floor: -44, top: 0, railY: 5, g: 4.5,
+    pts: [[60, -132, 0.5], [130, -120, 3.5], [205, -86, 9], [285, -66, 12], [365, -90, 9], [440, -116, 3], ...mitte(0), [1040, -92, 3.5], [1120, -68, 7], [1200, -62, 5], [1280, -80, 4.5], [1350, -106, 1], [1410, -112, 0], [1460, -112, 0], [1510, -112, 0]],
+    ort: 'Luna City', start: 'Krater', inStart: 'im Mondkrater', zumStart: 'in den Krater', werk: 'Edelsteinwerk', stadt: 'Luna City', gut: 'Mondedelsteine', ware: 'Mondedelsteinen', arbeit: 'Edelsteine werden mit Lasern geschliffen', weg: 'über die Mondhügel und durch Luna City', chef: 'Nova', funk: 'Zorp',
+    tafel: 'WELCOME TO\nLUNA CITY', tafelF: '#4a35b0', tempo: 'SPEED\nLIMIT\n40', tank: 'MOON DIESEL', tank2: 'FUEL', schild: 'GEM FACTORY', fund: 'Sternenstaub', ring: 'Dort liegen die besten Edelsteine', zug: 'Magnetbahn', zugV: 52,
+    staub: '#d3cfe8', brocken: ['#9a96c0', '#35d6ff', '#ff5fc8'], haufen: '#8f8bb8', steine: ['#a5a1ca', '#35d6ff', '#c3bfe0', '#ff5fc8', '#7dff8a'],
+    strasse: ['#b3afd2', '#9d99c2', '#a6a2cb'], tier: { art: 'alien', ein: 'Alien', viele: 'Aliens', wo: 'Am grünen Übergang zwischen Krater und Luna City' }, brock: 'Meteoritbrocken',
+    werkF: { c: '#c9b5ff', rippe: '#a98be8', dach: '#4a35b0', silo: '#f4f4fb', ring: '#35d6ff', schild: ['#17163f', '#35f0ff'] },
+  };
+  mond.levels = zwei('m', all, { cars: 20, crossCars: 3, cows: 6, cowGap: 11, ufos: 2, meteore: 2, schwebe: 2, gems: 1, use: 1.1, par: 1080 }, { text: 'Ufos mit Traktorstrahl, Meteoritenschauer, zwei schwerelose Felder, Aliens, Meteoritbrocken, die Magnetbahn und die Baustelle in Luna City warten auf dich. Fülle einen Tieflader mit Mondedelsteinen.', tint: ['#1d1b56', '#b9b5dc'] }, { text: 'Dieselbe Strecke mit allen Hindernissen, aber nur im Licht von Erde, Neonlinien und Scheinwerfern.', tint: ['#070820', '#6f6aa6'], hg: '#4a4680' });
+  mond.levels[1].neu = 'Alle Hindernisse im Licht der Erde';
+  mond.levels[1].sky = { ...all, top: '#03040f', mid: '#0c0e33', low: '#2c2869', sun: '#9fd4ff', si: 0.8, hi: 1.05, dir: [0.8, 0.7, -0.46], hs: '#8f9af0', hg: '#4a4680', nacht: 1 };
+  DD.scenes = [desert, alpen, strand, mond];
   for (const s of DD.scenes) s.levels.forEach((L, i) => { L.sz = s.id; L.nr = i + 1; L.rang = L.id; });
   DD.sc = desert; DD.levels = desert.levels;
   DD.setScene = (id) => { DD.sc = DD.scenes.find((s) => s.id === id) || desert; DD.levels = DD.sc.levels; return DD.sc; };

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 3.1.0 – 31.12.2026
+
+- Vierte Szene «Mond» mit Tag- und Nachtlevel: Edelsteinkrater, Luna City, Raumhafen und Edelsteinwerk
+- Raumschiffe, Ufos und eine startende Rakete, am Himmel Erde, Ringplanet und Raumstation
+- Neue Hindernisse: Traktorstrahl der Ufos, Meteoritenschauer, schwerelose Felder, Aliens und Magnetbahn
+- Edelsteine auf der Strasse zum Einsammeln, je CHF 25
+- Schwebende Autos, Mondausrüstung für Dumper und Bagger, der Tieflader hebt nach dem Verkauf ab
+
 ## 3.0.0 – 31.12.2026
 
 - Zwei Levels pro Szene, Tag und Nacht, beide mit allen Hindernissen und je einem Tieflader
