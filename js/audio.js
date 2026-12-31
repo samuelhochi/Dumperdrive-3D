@@ -14,7 +14,7 @@
       const T = A.tone; ({
         klick: () => T(620, 0.07, 'triangle', 0.18), muenze: () => { T(988, 0.1, 'square', 0.08); T(1319, 0.3, 'square', 0.08, 0.09); }, gut: () => { T(660, 0.12); T(880, 0.2, 'triangle', 0.25, 0.1); }, warn: () => { T(330, 0.16, 'square', 0.09); T(262, 0.26, 'square', 0.09, 0.15); },
         graben: () => A.noise(0.8, 420, 0.5), kippen: () => A.noise(0.9, 750, 0.5), krach: () => { A.noise(0.5, 1400, 0.6); T(140, 0.35, 'square', 0.2, 0, 60); }, hupe: () => { T(175, 0.6, 'sawtooth', 0.16); T(220, 0.6, 'sawtooth', 0.16); T(262, 0.6, 'sawtooth', 0.12); }, auto: () => { T(440, 0.13, 'square', 0.06); T(440, 0.2, 'square', 0.06, 0.2); T(554, 0.13, 'square', 0.05); T(554, 0.2, 'square', 0.05, 0.2); },
-        blitz: () => T(1800, 0.18, 'sine', 0.2, 0, 300), muh: () => T(190, 0.8, 'sawtooth', 0.12, 0, 120), zug: () => [311, 370, 466].forEach((f) => T(f, 1.1, 'sawtooth', 0.07)), glocke: () => T(1050, 0.22, 'triangle', 0.1), tanken: () => T(240 + Math.random() * 40, 0.12, 'sine', 0.2), sieg: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => T(f, 0.28, 'triangle', 0.26, i * 0.13)),
+        blitz: () => T(1800, 0.18, 'sine', 0.2, 0, 300), hui: () => { T(520, 0.18, 'triangle', 0.2, 0, 900); T(900, 0.25, 'triangle', 0.16, 0.16, 480); }, platsch: () => { A.noise(0.7, 1500, 0.45); A.noise(0.4, 500, 0.4); }, muh: () => T(190, 0.8, 'sawtooth', 0.12, 0, 120), zug: () => [311, 370, 466].forEach((f) => T(f, 1.1, 'sawtooth', 0.07)), glocke: () => T(1050, 0.22, 'triangle', 0.1), tanken: () => T(240 + Math.random() * 40, 0.12, 'sine', 0.2), sieg: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => T(f, 0.28, 'triangle', 0.26, i * 0.13)),
       })[n]?.();
     },
     // Kleine Ukulele-Melodie, läuft in Schleife

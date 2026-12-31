@@ -18,7 +18,8 @@
     g.cyl(0.44 * k, 0.46 * k, 0.24 * k, '#ff7a4d', x, y + 0.36 * k, z); g.sph(0.44 * k, '#ff7a4d', x, y + 0.42 * k, z, { sy: 0.6 }); g.rbox(0.8 * k, 0.08 * k, 0.5 * k, '#e9612f', x, y + 0.3 * k, z + 0.36 * k, { r: 0.04 });
   }
 
-  DD.makeTruck = () => {
+  DD.makeTruck = (farbe, szene) => {
+    const { Y, YD, SI, SID } = (DD.farben[farbe] || DD.farben.heute).dumper, sc = szene || DD.scenes[0];
     const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
     const g = new Geo();
     g.rbox(2.6, 0.9, 10, YD, 0, 1.75, -0.1); // Rahmen
@@ -59,8 +60,8 @@
     // Ladung
     const load = new THREE.Group(); load.position.set(0, 3.6 + oy, -2.0 + oz); bed.add(load);
     const lg = new Geo(), R = DD.rng(5);
-    lg.sph(1, '#b98462', 0, 0, 0, { sx: 2.8, sy: 2.4, sz: 3.9, n: 18 });
-    for (let i = 0; i < 34; i++) { const a = R() * 6.28, q = Math.sqrt(R()) * 0.88, s = 0.35 + R() * 0.45; lg.add(DD.rock(i), ['#a5714f', '#c99a78', '#9b8d8a', '#d9b08c', '#e39a5c'][i % 5], Math.cos(a) * q * 2.6, 2.35 * Math.sqrt(1 - q * q), Math.sin(a) * q * 3.6, { s }); }
+    lg.sph(1, sc.haufen, 0, 0, 0, { sx: 2.8, sy: 2.4, sz: 3.9, n: 18 });
+    for (let i = 0; i < 34; i++) { const a = R() * 6.28, q = Math.sqrt(R()) * 0.88, s = 0.35 + R() * 0.45; lg.add(DD.rock(i), sc.steine[i % 5], Math.cos(a) * q * 2.6, 2.35 * Math.sqrt(1 - q * q), Math.sin(a) * q * 3.6, { s }); }
     const heap = lg.mesh(); heap.scale.set(0.01, 0.01, 0.01); load.add(heap);
 
     const wg = wheel(1.55, 1.15, Y), wheels = [];
@@ -78,7 +79,8 @@
     };
   };
 
-  DD.makeExcavator = () => {
+  DD.makeExcavator = (farbe, szene) => {
+    const { W, WD, DG, RI, LO } = (DD.farben[farbe] || DD.farben.heute).bagger, sc = szene || DD.scenes[0];
     const root = new THREE.Group(), tur = new THREE.Group(); root.add(tur); tur.position.y = 2.7;
     const u = new Geo(); // Raupen
     for (const s of [-1, 1]) {
@@ -94,7 +96,7 @@
     t.rbox(7.4, 0.6, 9.4, DG, 0, 0.45, -1.4);
     t.rbox(2.6, 3.4, 8.2, W, -2.3, 2.4, -1.8, { r: 0.3 }); t.rbox(2.6, 2.7, 7.4, W, 2.3, 2.1, -2.0, { r: 0.3 });
     t.rbox(7.4, 3.1, 2.6, W, 0, 2.25, -5.1, { r: 0.5 }); t.rbox(2.2, 2.6, 5, WD, 0, 1.9, -2.2);
-    for (let i = 0; i < 5; i++) t.rbox(0.12, 1.6, 0.7, '#c9c5bf', -3.63, 2.4, -4.6 + i * 1.2, { r: 0.04 });
+    for (let i = 0; i < 5; i++) t.rbox(0.12, 1.6, 0.7, RI, -3.63, 2.4, -4.6 + i * 1.2, { r: 0.04 });
     // Hohe Kabine links mit Glas
     t.rbox(2.5, 1.7, 2.7, W, 2.4, 4.2, 1.0, { r: 0.2 }); t.rbox(2.35, 1.9, 2.5, GL, 2.4, 5.9, 1.05, { r: 0.15 });
     for (const [x, z] of [[1.2, 2.3], [3.6, 2.3], [1.2, -0.2], [3.6, -0.2]]) t.rbox(0.2, 2, 0.2, W, x, 5.9, z, { r: 0.07 });
@@ -123,10 +125,10 @@
     const k = new Geo(); // Löffel öffnet nach +z, Boden unten
     const sh = [[-1.2, 0.35], [0.7, 0.3], [2.5, -1.1], [2.35, -1.5], [1.1, -2.55], [-0.6, -2.75], [-1.9, -1.9], [-2.0, -0.6]];
     k.side(sh, 0.22, DG, 1.7); k.side(sh, 0.22, DG, -1.7);
-    k.side([[-1.2, 0.35], [-2.0, -0.6], [-1.9, -1.9], [-0.6, -2.75], [1.1, -2.55], [2.35, -1.5], [2.2, -1.3], [0.95, -2.25], [-0.5, -2.45], [-1.6, -1.75], [-1.7, -0.65], [-0.95, 0.3]], 3.4, '#4d4f5e', 0);
+    k.side([[-1.2, 0.35], [-2.0, -0.6], [-1.9, -1.9], [-0.6, -2.75], [1.1, -2.55], [2.35, -1.5], [2.2, -1.3], [0.95, -2.25], [-0.5, -2.45], [-1.6, -1.75], [-1.7, -0.65], [-0.95, 0.3]], 3.4, LO, 0);
     for (let i = -2; i <= 2; i++) k.rbox(0.36, 0.26, 0.9, '#8b8d9b', i * 0.78, -1.2, 2.6, { rx: -0.65, r: 0.08 });
     const bm = DD.mesh(k.build(), { mat: DD.toon2 }); bm.add(new THREE.Mesh(bm.geometry, DD.ol.big)); buck.add(bm);
-    const dg = new Geo(); dg.sph(1, '#b98462', 0, -1.15, 0.2, { sx: 1.55, sy: 1.0, sz: 1.7 }); for (let i = 0; i < 9; i++) dg.add(DD.rock(i + 60), ['#a5714f', '#c99a78', '#9b8d8a'][i % 3], ((i % 3) - 1) * 0.9, -0.45 + (i % 2) * 0.15, -0.7 + Math.floor(i / 3) * 0.95, { s: 0.45 });
+    const dg = new Geo(); dg.sph(1, sc.haufen, 0, -1.15, 0.2, { sx: 1.55, sy: 1.0, sz: 1.7 }); for (let i = 0; i < 9; i++) dg.add(DD.rock(i + 60), sc.steine[i % 3], ((i % 3) - 1) * 0.9, -0.45 + (i % 2) * 0.15, -0.7 + Math.floor(i / 3) * 0.95, { s: 0.45 });
     const dirt = dg.mesh(); dirt.visible = false; buck.add(dirt);
     // Hydraulikzylinder werden zwischen zwei Punkten gespannt
     const cyl = (r) => { const a = new Geo(); a.cyl(r, r, 1, '#4d4f5e', 0, 0, 0, { rx: Math.PI / 2 }); const o = a.mesh(); const c = new Geo(); c.cyl(r * 0.55, r * 0.55, 1, '#dfe5ec', 0, 0, 0, { rx: Math.PI / 2 }); const i = c.mesh(); tur.add(o, i); return { o, i }; };
@@ -179,7 +181,8 @@
     root.add(g.mesh({ ol: 'small' }));
     const sg = new Geo(); sg.rbox(2.7, 0.3, 4.6, '#e8d8c3', 0, 0, 0, { r: 0.06 }); sg.box(2.72, 0.05, 4.62, '#c9ab8e', 0, 0, 0); const G2 = sg.build(), slabs = [];
     for (let i = 0; i < 10; i++) { const m = DD.mesh(G2, { ol: 'small' }); m.userData.home = new THREE.Vector3(0, 1.76 + Math.floor(i / 2) * 0.4, i % 2 ? 1.2 : -4.2); m.position.copy(m.userData.home); m.visible = false; root.add(m); slabs.push(m); }
-    return { root, slabs };
+    // Steinplatten, Kristallkisten oder Salzsäcke
+    return { root, slabs, ware(id) { const g = DD.ware(id) || G2; for (const m of slabs) { m.geometry = g; m.children[0].geometry = g; } } };
   };
 
   DD.makeTrain = () => {
@@ -191,8 +194,9 @@
     root.add(g.mesh({ ol: 'small' })); root.userData.len = 95; return root;
   };
 
-  DD.makeCow = (i) => {
-    const g = new Geo(), c = ['#fff6e8', '#c98a5e', '#8a6257'][i % 3], sp = i % 3 ? '#fff0dc' : '#5d4a52';
+  DD.makeCow = (i, alp) => {
+    const g = new Geo(), c = (alp ? ['#c98a5e', '#fff6e8', '#b87449'] : ['#fff6e8', '#c98a5e', '#8a6257'])[i % 3], sp = alp ? (i % 3 === 1 ? '#c98a5e' : '#fff0dc') : i % 3 ? '#fff0dc' : '#5d4a52';
+    if (alp) { g.rbox(0.8, 0.16, 0.16, '#c9412f', 0, 1.5, 1.42, { r: 0.05 }); g.cyl(0.14, 0.26, 0.42, '#ffd21f', 0, 1.25, 1.5, { n: 10 }); if (i % 2) for (let k = 0; k < 6; k++) g.sph(0.13, ['#ff5a6a', '#ffffff', '#ffd21f'][k % 3], Math.cos(k * 0.63) * 0.36, 2.36 + Math.sin(k * 0.63) * 0.16, 1.45, { n: 6, n2: 5 }); }
     g.rbox(1.15, 1.15, 2.3, c, 0, 1.45, 0, { r: 0.45 }); g.sph(0.5, sp, 0.35, 1.7, -0.4, { sx: 0.6 }); g.sph(0.4, sp, -0.4, 1.4, 0.5, { sx: 0.5 }); g.rbox(0.72, 0.75, 0.9, c, 0, 1.95, 1.5, { r: 0.28 }); g.rbox(0.74, 0.42, 0.42, '#f7b7a8', 0, 1.75, 1.9, { r: 0.18 });
     for (const x of [-1, 1]) { g.sph(0.2, c, x * 0.48, 2.1, 1.25, { sy: 0.6 }); g.cyl(0.03, 0.08, 0.35, '#fff0d0', x * 0.25, 2.42, 1.35, { rz: -x * 0.5 }); g.sph(0.07, '#33283a', x * 0.27, 2.05, 1.92); for (const z of [-0.8, 0.8]) g.rbox(0.28, 1.0, 0.28, sp, x * 0.36, 0.5, z, { r: 0.08 }); }
     return g.mesh({ ol: 'small' });

@@ -1,6 +1,16 @@
 # Dumper Drive 3D
 
-3D-Spiel im Cartoon-Stil für den Browser. Ein Riesenbagger belädt den Dumper, dieser fährt aus der Mine durch Wüste und Stadt zum Steinwerk. Zwei Fuhren füllen einen Tieflader mit Steinplatten und bringen CHF 3’100.
+3D-Spiel im Cartoon-Stil für den Browser. Ein Riesenbagger belädt den Dumper, dieser bringt die Ladung durch Landschaft und Ort zum Werk. Zwei Fuhren füllen einen Tieflader und bringen CHF 3’100.
+
+Drei Szenen mit je sechs Levels stehen zur Wahl:
+
+| Szene | Ladung und Ziel | Besondere Hindernisse |
+|---|---|---|
+| Wüste | Gestein zum Steinwerk | Windhosen, Kühe, Felsbrocken |
+| Schneeberge | Kristallgestein zum Kristallwerk | Wanderer, Kühe, Glatteis |
+| Strand | Salz zum Salzwerk | Springende Orcas, Badegäste, Seesterne, Flut |
+
+Die Farben von Bagger und Dumper lassen sich in den Einstellungen getrennt wählen.
 
 ## Spielen
 
@@ -24,10 +34,12 @@ Es gibt keinen Build. Lokal mit `npx http-server` starten und `http://localhost:
 
 | Datei | Inhalt |
 |---|---|
-| `js/levels.js` | Levels, Verkehr, Zeitziele, Himmel |
-| `js/world.js` | Strecke, Gelände, Stadt, Steinwerk |
+| `js/scenes.js` | Szenen, Levels, Texte, Farbsätze |
+| `js/world.js` | Strecke, Gelände, Wüstenstadt, Werk |
+| `js/orte.js` | Landschaften Schneeberge und Strand |
+| `js/figuren.js` | Wanderer, Badegäste, Orcas, Seesterne, Kristalle |
 | `js/vehicles.js` | Dumper, Bagger, Autos, Zug, Tiere |
-| `js/traffic.js` | Ampeln, Autos, Kühe, Güterzug, Hindernisse |
+| `js/traffic.js` | Ampeln, Autos, Züge, Figuren, Hindernisse |
 | `js/game.js` | Spielablauf, Fahrverhalten, Preise |
 | `js/ui.js`, `css/style.css` | Menü, Anzeigen, Steuerung |
 | `js/store.js` | Spielstand und Rangliste |

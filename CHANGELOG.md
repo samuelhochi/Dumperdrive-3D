@@ -1,5 +1,14 @@
 # Änderungen
 
+## 2.0.0 – 31.12.2026
+
+- Zwei neue Szenen: Schneeberge mit Bergdorf und Kristallwerk, Strand mit Saline und Salzwerk, je sechs Levels
+- Neue Hindernisse: Wanderer, springende Orcas, Badegäste, Seesterne, Glatteis und Flut
+- Farben für Bagger und Dumper in den Einstellungen: Gelb und Weiss, Rosa-Lila-Weiss, Türkis-Blau-Off-White
+- Ein Tieflader pro Level, drei Tieflader in Level 6
+- Leer verbraucht der Dumper nur noch halb so viel Diesel wie beladen
+- Rangliste pro Szene. Geänderte Wüstenlevels beginnen mit einer neuen Rangliste
+
 ## 1.1.0 – 30.12.2026
 
 - Taste V schaltet das Vollbild ein und aus

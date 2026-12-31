@@ -82,3 +82,9 @@ body.touch .unten{bottom:182px}body.touch #hinweis{bottom:320px}body.touch .tast
 #blatt h3{font:400 22px/1.2 "Lilita One",sans-serif;margin:18px 0 4px}.bussen td{font-weight:600;vertical-align:top}.bussen td.z{font-weight:800;white-space:nowrap}.bussen th:first-child{width:42%}#blatt .notiz{font-weight:600;margin:10px 0 0}body.touch .tt{display:none}
 @media(max-width:560px){.bussen td,.bussen th{padding:7px 4px;font-size:14px}}
 @media(max-width:1300px){body:not(.touch) #hinweis,body:not(.touch) #hinweis.tief{bottom:204px}}
+
+.szenen button{background:#fff}.szenen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}.szenen button{padding:10px 14px;text-align:left;display:block;height:auto;min-height:62px}.szenen b{display:block;font:400 20px "Lilita One",sans-serif}.szenen small{display:block;font-weight:600;font-size:13px;line-height:1.25;white-space:normal}.szenen button.an{background:var(--gelb)}
+.tabs.klein button{font-size:14px;min-height:36px;padding:4px 12px}
+.farbwahl{padding:11px 0;border-bottom:2px solid var(--sand)}.farbwahl>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.farbwahl button{height:auto;min-height:70px;padding:8px 6px;font-size:13px;line-height:1.2;text-align:center;white-space:normal;display:block}.farbwahl button.an{outline:4px solid var(--gruen);outline-offset:-2px}.farbwahl i{display:flex;justify-content:center;margin-bottom:6px}.farbwahl u{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);margin-left:-5px}
+#laden{position:fixed;inset:0;z-index:25;background:var(--gelb);display:grid;place-items:center;font:400 30px "Lilita One",sans-serif;text-align:center;padding:20px}#laden[hidden]{display:none}
+@media(max-width:560px){.szenen{gap:6px}.szenen button{padding:8px;min-height:0}.szenen b{font-size:16px}.szenen small{display:none}}
