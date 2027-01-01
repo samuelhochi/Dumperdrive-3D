@@ -12,6 +12,8 @@
   const gem = (g, c, x, y, z, s, o = {}) => { g.cyl(0.62 * s, 1 * s, 0.42 * s, c, x, y + 0.2 * s, z, { n: 8, ...o }); g.cyl(1 * s, 0.02, 1.15 * s, c, x, y - 0.58 * s, z, { n: 8, ...o }); g.cyl(0.55 * s, 0.6 * s, 0.06 * s, '#ffffff', x, y + 0.42 * s, z, { n: 8, ...o }); };
   const paar = {}, zwei = (key, bau, ol = 'small') => { if (!paar[key]) { const g = new Geo(), l = new Geo(); bau(g, l); paar[key] = [g.build(), l.p.length ? l.build() : null]; } const m = DD.mesh(paar[key][0], { ol }); if (paar[key][1]) m.add(DD.mesh(paar[key][1], { mat: DD.glimm, cast: false, receive: false })); return m; };
 
+  DD.bau = { zwei, glueh, glas, strahl, kuppel, ring, schild, gem };
+
   /* ---------- Figuren ---------- */
   DD.makeAlien = (i) => zwei('alien' + (i % 5), (g, l) => {
     const k = i % 5, c = ['#7fe06a', '#5fd6e8', '#c48bff', '#ffb04a', '#ff8fc4'][k], d = ['#4fae48', '#349fb8', '#9358dc', '#de8420', '#de5c9a'][k], a = ['#ff7ac0', '#ffd84a', '#7dffb0', '#7a6bff', '#5fe6ff'][k];
@@ -167,10 +169,10 @@
       for (const d of [-1, 1]) { const p = W.at(s - d * 36, d * 11.6), y = W.ground(p.x, p.z), q = new Geo(); schild(G, 'ZERO\nGRAVITY', 3.4, 2.2, '#17163f', NEON[4], p.x, y + 3.8, p.z, p.h + (d > 0 ? Math.PI : 0)); q.cyl(0.13, 0.13, 3, WS, p.x, y + 1.2, p.z, { n: 7 }); G.add(q.mesh()); } G.add(m); T.zonen.push({ s, art: 'schwebe', hl: 25, h: 1, t: i, m, st });
     });
   };
-  DD.mondEdelsteine = (T, L) => { for (const e of T.gems || []) T.group.remove(e.m); T.gems = []; if (!L.gems) return; GEMS.forEach(([a, off], i) => { const s = i < 5 ? W.sx(a < 200 ? 170 : a) : W.sx([505, 945, 1370][i - 5]), g = new Geo(); gem(g, ['#35d6ff', '#ff5fc8', '#7dff8a', '#ffcf3a', '#a77bff'][i % 5], 0, 0, 0, 1.15); const m = glueh(g), p = W.at(s, off); m.position.set(p.x, p.y + 3, p.z); T.group.add(m); T.gems.push({ s, off, m, y: p.y + 3 }); }); };
+  DD.mondEdelsteine = (T, L) => { for (const e of T.gems || []) T.group.remove(e.m); T.gems = []; if (!L.gems) return; GEMS.forEach(([a, off], i) => { const s = i < 5 ? W.sx(a < 200 ? 170 : a) : W.sx([505, 945, 1370][i - 5]), g = new Geo(); if (DD.sc.id === 'einhorn') DD.einhornStern(g, i); else gem(g, ['#35d6ff', '#ff5fc8', '#7dff8a', '#ffcf3a', '#a77bff'][i % 5], 0, 0, 0, 1.15); const m = glueh(g), p = W.at(s, off); m.position.set(p.x, p.y + 3, p.z); T.group.add(m); T.gems.push({ s, off, m, y: p.y + 3 }); }); };
   const PAUSE = 3.4, WARN = 2.6, FALL = 0.75;
   DD.mondUpdate = (T, dt, truck, ev, fx, clock) => {
-    for (const d of T.devils) if (d.ufo) { d.t += dt * 0.5; d.off = Math.sin(d.t) * 17; const p = W.at(d.s + Math.sin(d.t * 0.7) * 10, d.off); d.x = p.x; d.z = p.z; d.m.position.set(p.x, W.ground(p.x, p.z), p.z); d.m.schiff.rotation.y += dt * 1.4; d.m.schiff.position.y = 11 + Math.sin(clock * 2) * 0.4; d.m.schiff.rotation.z = -Math.cos(d.t) * 0.16; d.m.wellen.position.y = ((clock * 2.4) % 3) - 1.5; }
+    for (const d of T.devils) if (d.ufo && !d.drache) { d.t += dt * 0.5; d.off = Math.sin(d.t) * 17; const p = W.at(d.s + Math.sin(d.t * 0.7) * 10, d.off); d.x = p.x; d.z = p.z; d.m.position.set(p.x, W.ground(p.x, p.z), p.z); d.m.schiff.rotation.y += dt * 1.4; d.m.schiff.position.y = 11 + Math.sin(clock * 2) * 0.4; d.m.schiff.rotation.z = -Math.cos(d.t) * 0.16; d.m.wellen.position.y = ((clock * 2.4) % 3) - 1.5; }
     for (const o of T.meteore || []) {
       o.t += dt; const T0 = PAUSE + WARN; if (o.t > T0 + 1.6) { o.t = 0; o.n++; } const warn = o.t > PAUSE && o.t < T0, u = (o.t - T0 + FALL) / FALL; o.warn = warn;
       if (warn && !o.an) { o.an = true; o.da = false; o.off = [4.5, -4.5, 0][o.n % 3]; const p = W.at(o.s, o.off); o.x = p.x; o.y = p.y; o.z = p.z; o.r.position.set(p.x, p.y, p.z); o.r.rotation.x = -Math.atan((W.at(o.s + 3).y - W.at(o.s - 3).y) / 6) * 0; }

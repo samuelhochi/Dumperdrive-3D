@@ -125,7 +125,7 @@
   const flatQuad = (G, x0, z0, x1, z1, y, color) => { const c = new THREE.Color(color), o = G.p.length / 3; for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) { G.p.push(x, y, z); G.n.push(0, 1, 0); G.c.push(c.r, c.g, c.b); } G.i.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); };
 
   function roads() {
-    const g = new Geo(), [dirt, dirt2, hof] = DD.sc.strasse, asph = '#8f8da3', A = S.townA - 50, B = S.townB + 50;
+    const g = new Geo(), [dirt, dirt2, hof] = DD.sc.strasse, asph = DD.sc.asphalt || '#8f8da3', A = S.townA - 50, B = S.townB + 50;
     ribbon(g, 0, A, -HW, HW, dirt, 0.02); ribbon(g, B, W.len, -HW, HW, dirt, 0.02);
     for (const o of [-6.4, -2.6, 2.6, 6.4]) { ribbon(g, 26, A, o - 0.8, o + 0.8, dirt2, 0.06); ribbon(g, B, W.len - 40, o - 0.8, o + 0.8, dirt2, 0.06); }
     ribbon(g, A, B, -HW, HW, asph, 0.04);
@@ -261,7 +261,7 @@
   function mine(scene) {
     const g = new Geo(), E = W.ex, R = DD.rng(9), px = E.x + 6.5, pz = E.z + 14;
     const cs = DD.sc.id === 'wueste' ? ['#b98462', '#a5714f', '#c99a78', '#9b8d8a', '#d9b08c', '#dd9560'] : [...DD.sc.steine, DD.sc.haufen];
-    g.sph(1, DD.sc.haufen, px, FLOOR - 0.5, pz, { sx: 12, sy: 4.6, sz: 7.5, n: 20, ry: -0.4 }); g.sph(1, DD.sc.id === 'wueste' ? '#a9775a' : DD.sc.id === 'mond' ? '#a5a1ca' : DD.sc.steine[1], px + 5, FLOOR - 0.5, pz + 4, { sx: 11, sy: 7.4, sz: 7, n: 18 });
+    g.sph(1, DD.sc.haufen, px, FLOOR - 0.5, pz, { sx: 12, sy: 4.6, sz: 7.5, n: 20, ry: -0.4 }); g.sph(1, DD.sc.id === 'wueste' ? '#a9775a' : DD.sc.haufen2 || DD.sc.steine[1], px + 5, FLOOR - 0.5, pz + 4, { sx: 11, sy: 7.4, sz: 7, n: 18 });
     for (let i = 0; i < 110; i++) { const a = R() * 6.28, q = Math.sqrt(R()), x = px + 2 + Math.cos(a) * q * 13, z = pz + 1 + Math.sin(a) * q * 8.5; g.add(DD.rock(i % 12), cs[i % 6], x, FLOOR + Math.max(0.1, 4.6 * Math.sqrt(Math.max(0, 1 - q * q))) * (0.75 + R() * 0.3) - 0.2, z, { s: 0.5 + R() * 1.0, ry: R() * 6 }); }
     // Container, Fässer, Flutlicht
     g.rbox(7, 3, 3, '#fff0d8', 24, FLOOR + 1.6, 6, { r: 0.1 }); g.rbox(7.4, 0.3, 3.4, '#e2705a', 24, FLOOR + 3.2, 6, { r: 0.1 }); g.box(1.2, 2.1, 0.1, '#8a5d52', 23, FLOOR + 1.2, 4.45); g.box(1.8, 1, 0.1, '#a9d6e8', 25.6, FLOOR + 1.9, 4.45);
@@ -294,13 +294,13 @@
   }
   // Laternenlicht: Schein an der Lampe und heller Kreis am Boden
   function laternen(root) {
-    W.glut = new THREE.Group(); W.glut.visible = !!W.dunkel; if (W.lampen.length) { W.glut.add(W.lichter(W.lampen, 7)); const g = new Geo(); for (const [x, , z] of W.lampen) { const q = new THREE.CircleGeometry(5.4, 20); q.rotateX(-Math.PI / 2); g.add(q, '#ffffff', x, W.ground(x, z) + 0.16, z); } const m = new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ color: DD.sc.id === 'mond' ? '#6f8cff' : '#ffd98a', transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); W.glut.add(m); } root.add(W.glut);
+    W.glut = new THREE.Group(); W.glut.visible = !!W.dunkel; if (W.lampen.length) { W.glut.add(W.lichter(W.lampen, 7)); const g = new Geo(); for (const [x, , z] of W.lampen) { const q = new THREE.CircleGeometry(5.4, 20); q.rotateX(-Math.PI / 2); g.add(q, '#ffffff', x, W.ground(x, z) + 0.16, z); } const m = new THREE.Mesh(g.build(), new THREE.MeshBasicMaterial({ color: DD.sc.licht || '#ffd98a', transparent: true, opacity: 0.2, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); W.glut.add(m); } root.add(W.glut);
   }
   W.setSky = (o) => {
     const u = W.sky.material.uniforms; u.a.value.set(o.top); u.b.value.set(o.mid); u.c.value.set(o.low); W.scene.fog.color.set(o.low); W.scene.fog.near = o.near || 260; W.scene.fog.far = o.far || 1900;
     W.sun.color.set(o.sun); W.sun.intensity = o.si; W.hemi.color.set(o.hs || '#dcefff'); W.hemi.groundColor.set(o.hg || '#f0c9a0'); W.hemi.intensity = o.hi; W.sunDir.set(...o.dir).normalize();
     W.clouds.material.color.set(o.cloud || '#ffffff'); W.clouds.material.emissive.set(o.cloudE || '#aeb9d6');
-    W.dunkel = !!o.nacht; W.sterne.visible = W.dunkel || !!o.sterne; W.mond.visible = !o.planet; W.clouds.visible = !o.planet; W.mond.position.copy(W.sunDir).multiplyScalar(2600); if (W.glut) W.glut.visible = W.dunkel;
+    W.dunkel = !!o.nacht; W.sterne.visible = W.dunkel || !!o.sterne; W.mond.visible = !o.planet; W.clouds.visible = !o.planet || !!o.wolken; W.mond.position.copy(W.sunDir).multiplyScalar(2600); if (W.glut) W.glut.visible = W.dunkel;
   };
   W.build = (scene) => {
     W.scene = scene; scene.fog = new THREE.Fog('#cfeaf7', 260, 1900); W.sunDir = new THREE.Vector3(-0.5, 1, 0.45);

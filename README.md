@@ -2,7 +2,7 @@
 
 3D-Spiel im Cartoon-Stil für den Browser. Ein Riesenbagger belädt den Dumper, dieser bringt die Ladung durch Landschaft und Ort zum Werk. Zwei Fuhren füllen einen Tieflader und bringen CHF 3’100.
 
-Vier Szenen stehen zur Wahl, jede bei Tag und bei Nacht mit allen Hindernissen. Pro Level wird ein Tieflader gefüllt:
+Fünf Szenen stehen zur Wahl, jede bei Tag und bei Nacht mit allen Hindernissen. Pro Level wird ein Tieflader gefüllt:
 
 | Szene | Ladung und Ziel | Besondere Hindernisse |
 |---|---|---|
@@ -10,6 +10,7 @@ Vier Szenen stehen zur Wahl, jede bei Tag und bei Nacht mit allen Hindernissen. 
 | Schneeberge | Kristallgestein zum Kristallwerk | Wanderer, Kühe, Glatteis, Alpenexpress |
 | Strand | Salz zum Salzwerk | Springende Orcas, Badegäste, Seesterne, Flut, Strandbahn |
 | Mond | Mondedelsteine zum Edelsteinwerk | Ufos, Meteoriten, schwerelose Felder, Aliens, Magnetbahn |
+| Einhornwelt | Zaubersteine zum Zauberwerk | Babydrachen, Pegasusse, Regenbogenrutsche, Zuckerwatte, Einhörner, Regenbogenexpress |
 
 Die Farben von Bagger und Dumper lassen sich in den Einstellungen getrennt wählen.
 
@@ -39,6 +40,7 @@ Es gibt keinen Build. Lokal mit `npx http-server` starten und `http://localhost:
 | `js/world.js` | Strecke, Gelände, Wüstenstadt, Werk |
 | `js/orte.js` | Landschaften Schneeberge und Strand |
 | `js/mond.js` | Mond: Landschaft, Raumschiffe, Aliens, Hindernisse |
+| `js/einhorn.js` | Einhornwelt: Landschaft, Fabelwesen, Hindernisse |
 | `js/figuren.js` | Wanderer, Badegäste, Orcas, Seesterne, Kristalle |
 | `js/vehicles.js` | Dumper, Bagger, Autos, Zug, Tiere |
 | `js/traffic.js` | Ampeln, Autos, Züge, Figuren, Hindernisse |

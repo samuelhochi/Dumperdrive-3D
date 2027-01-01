@@ -72,6 +72,7 @@
     const cans = []; const cg = new Geo(); cg.rbox(0.62, 0.8, 0.32, '#ff6a5a', 0, 0.4, 0, { r: 0.1 }); cg.rbox(0.34, 0.12, 0.12, '#d94c40', 0, 0.88, 0, { r: 0.04 }); cg.rbox(0.36, 0.36, 0.34, '#ffd9d0', 0, 0.38, 0, { r: 0.05 }); const cgg = cg.build();
     for (let i = 0; i < 6; i++) { const c = DD.mesh(cgg); c.position.set(-2.3, 3.1, 4.6 - i * 0.44); c.visible = false; body.add(c); cans.push(c); }
     const lampL = new THREE.SpotLight('#ffe9b0', 0, 70, 0.55, 0.6, 0.6); lampL.position.set(0, 3, 5.6); lampL.target.position.set(0, 0, 26); body.add(lampL, lampL.target);
+    if (sc.id === 'einhorn') DD.einhornDumper({ body, bed, wheels, lamp: lampL });
     if (sc.id === 'mond') DD.mondDumper({ body, bed, wheels, lamp: lampL });
     return {
       root, body, bed, heap, wheels, cans, lamp: lampL,
@@ -131,6 +132,7 @@
     const bm = DD.mesh(k.build(), { mat: DD.toon2 }); bm.add(new THREE.Mesh(bm.geometry, DD.ol.big)); buck.add(bm);
     const dg = new Geo(); dg.sph(1, sc.haufen, 0, -1.15, 0.2, { sx: 1.55, sy: 1.0, sz: 1.7 }); for (let i = 0; i < 9; i++) dg.add(DD.rock(i + 60), sc.steine[i % 3], ((i % 3) - 1) * 0.9, -0.45 + (i % 2) * 0.15, -0.7 + Math.floor(i / 3) * 0.95, { s: 0.45 });
     const dirt = dg.mesh(); dirt.visible = false; buck.add(dirt);
+    if (sc.id === 'einhorn') DD.einhornBagger({ tur, boomTeil: boom });
     if (sc.id === 'mond') DD.mondBagger({ tur, boomTeil: boom });
     // Hydraulikzylinder werden zwischen zwei Punkten gespannt
     const cyl = (r) => { const a = new Geo(); a.cyl(r, r, 1, '#4d4f5e', 0, 0, 0, { rx: Math.PI / 2 }); const o = a.mesh(); const c = new Geo(); c.cyl(r * 0.55, r * 0.55, 1, '#dfe5ec', 0, 0, 0, { rx: Math.PI / 2 }); const i = c.mesh(); tur.add(o, i); return { o, i }; };
@@ -157,7 +159,7 @@
   const cars = {}, paint = ['#ff8a70', '#7cc7e8', '#8fd19e', '#ffd46b', '#c5a3e0', '#fff4e0', '#f79ab5', '#6f9bd8'];
   DD.carTypes = { sedan: { hl: 2.3, hw: 1.05 }, pickup: { hl: 2.6, hw: 1.1 }, van: { hl: 2.7, hw: 1.15 }, bus: { hl: 5.2, hw: 1.35 } };
   DD.makeCar = (type, ci) => {
-    if (DD.sc.id === 'mond') return DD.makeSchweber(type, ci);
+    if (DD.sc.id === 'mond') return DD.makeSchweber(type, ci); if (DD.sc.id === 'einhorn') return DD.makeKutsche(type, ci);
     const key = type + ci;
     if (!cars[key]) {
       const g = new Geo(), c = type === 'bus' ? '#ffc23a' : paint[ci % paint.length], T = DD.carTypes[type], L = T.hl * 2, w = T.hw * 2;
@@ -181,16 +183,16 @@
     g.rbox(1.4, 0.4, 16, DG, 0, 1.05, 0); g.rbox(3.3, 0.3, 12.2, '#d2925c', 0, 1.42, -1.6, { r: 0.08 }); for (const x of [-1.68, 1.68]) g.rbox(0.12, 0.34, 12.3, DG, x, 1.42, -1.6, { r: 0.04 });
     g.rbox(3.2, 1.5, 0.2, DG, 0, 2.2, 4.4, { r: 0.05 });
     for (const z of [9.6, 6.6, 5.4, -4.4, -5.6, -6.8]) for (const x of [-1.25, 1.25]) { g.cyl(0.6, 0.6, 0.6, BLK, x, 0.6, z, { rz: Math.PI / 2, n: 18 }); g.cyl(0.3, 0.3, 0.66, '#e8e6ea', x, 0.6, z, { rz: Math.PI / 2, n: 10 }); }
-    const lkw = g.mesh({ ol: 'small' }), schiff = DD.mondLader(); root.add(lkw, schiff);
+    const lkw = g.mesh({ ol: 'small' }), schiff = DD.mondLader(), wagen = DD.einhornLader(); root.add(lkw, schiff, wagen);
     const sg = new Geo(); sg.rbox(2.7, 0.3, 4.6, '#e8d8c3', 0, 0, 0, { r: 0.06 }); sg.box(2.72, 0.05, 4.62, '#c9ab8e', 0, 0, 0); const G2 = sg.build(), slabs = [];
     for (let i = 0; i < 10; i++) { const m = DD.mesh(G2, { ol: 'small' }); m.userData.home = new THREE.Vector3(0, 1.76 + Math.floor(i / 2) * 0.4, i % 2 ? 1.2 : -4.2); m.position.copy(m.userData.home); m.visible = false; root.add(m); slabs.push(m); }
     // Steinplatten, Kristallkisten oder Salzsäcke
-    return { root, slabs, ware(id) { schiff.visible = id === 'mond'; lkw.visible = !schiff.visible; const g = DD.ware(id) || G2; for (const m of slabs) { m.geometry = g; m.children[0].geometry = g; } } };
+    return { root, slabs, ware(id) { schiff.visible = id === 'mond'; wagen.visible = id === 'einhorn'; lkw.visible = !schiff.visible && !wagen.visible; const g = DD.ware(id) || G2; for (const m of slabs) { m.geometry = g; m.children[0].geometry = g; } } };
   };
 
   // Schnellzug für die Wüste, roter Panoramazug für die Berge, bunte Bahn für den Strand
   DD.makeTrain = (art) => {
-    if (art === 'strand') return strandbahn(); if (art === 'mond') return DD.makeMagnetbahn(); const root = new THREE.Group(), g = new Geo(), ice = art === 'wueste', rot = '#d8232f', W1 = '#f6f7f9', F = '#2f3a55', GR = '#8d929f';
+    if (art === 'strand') return strandbahn(); if (art === 'mond') return DD.makeMagnetbahn(); if (art === 'einhorn') return DD.makeRegenbogenzug(); const root = new THREE.Group(), g = new Geo(), ice = art === 'wueste', rot = '#d8232f', W1 = '#f6f7f9', F = '#2f3a55', GR = '#8d929f';
     const dreh = (z) => { for (const q of [z - 1.1, z + 1.1]) for (const x of [-1.3, 1.3]) g.cyl(0.5, 0.5, 0.3, BLK, x, 0.7, q, { rz: Math.PI / 2 }); g.rbox(2.7, 0.5, 3.6, '#5b5e6d', 0, 0.95, z, { r: 0.1 }); };
     if (ice) {
       const kopf = (z0, d) => { const Z = (z) => z0 + d * z, prof = [[-9, 1], [5.4, 1], [6.1, 1.35], [6, 1.9], [4.4, 2.9], [2.2, 3.95], [0, 4.6], [-2.4, 4.85], [-9, 4.85]].map(([a, b]) => [Z(a), b]); g.side(d > 0 ? prof : prof.reverse(), 3.3, W1, 0); g.sph(1, W1, 0, 1.75, Z(4.9), { sx: 1.5, sy: 0.85, sz: 1.55 }); g.rbox(2.7, 0.16, 3.1, '#26314a', 0, 3.95, Z(2.35), { rx: d * 0.45, r: 0.06 }); g.box(3.36, 0.34, 13.6, rot, 0, 1.75, Z(-2.2)); g.box(3.38, 0.85, 7.6, F, 0, 3.35, Z(-5.1)); for (const x of [-1.05, 1.05]) g.sph(0.24, '#fffbe0', x, 1.75, Z(6.05), { sz: 0.6, n: 8, n2: 6 }); dreh(Z(-6.6)); dreh(Z(1.2)); };

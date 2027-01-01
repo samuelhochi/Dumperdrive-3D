@@ -1,5 +1,13 @@
 # Änderungen
 
+## 3.2.0 – 01.01.2027
+
+- Fünfte Szene «Einhornwelt» mit Tag- und Nachtlevel: Zaubersteinbruch, Unicorn City mit Schloss, Karussell und Riesenrad, Zauberwerk
+- Einhörner, Pegasusse, Feen, Wichtel und Babydrachen, dazu Regenbogen, rosa Wolken und schwebende Inseln
+- Neue Hindernisse: Glitzerpuste, Pegasus im Tiefflug, Regenbogenrutsche, Zuckerwatte, Riesenbonbons und der Regenbogenexpress
+- Zaubersterne auf der Strasse zum Einsammeln, je CHF 25
+- Einhorn-Schmuck für Dumper und Bagger, ein Pegasus zieht den Tieflader nach dem Verkauf davon
+
 ## 3.1.0 – 31.12.2026
 
 - Vierte Szene «Mond» mit Tag- und Nachtlevel: Edelsteinkrater, Luna City, Raumhafen und Edelsteinwerk
